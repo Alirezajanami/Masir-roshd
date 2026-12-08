@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2F5219">
+<title>مسیر رشد</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مسیر رشد">
+<style>
+@font-face{font-family:Vazirmatn;font-weight:100 900;font-display:swap;src:local("Vazirmatn"),url("fonts/Vazirmatn-Variable.woff2") format("woff2")}
+:root{--bg:#F2F7F1;--card:#fff;--ink:#1C2926;--mute:#5E6F6A;--line:#E3EBE4;--green:#2E9E6B;--teal:#1FA6A0;--blue:#3B82C4;--purple:#8A6FD1;--orange:#F0923B;--cream:#FBF3DC;--r:20px;--sh:0 4px 16px rgba(40,80,60,.08)}
+@media(prefers-color-scheme:dark){:root{--bg:#121A18;--card:#1B2724;--ink:#EAF3EF;--mute:#9DB0A9;--line:#2A3A36;--cream:#2A2819;--sh:0 4px 16px rgba(0,0,0,.3)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,system-ui,sans-serif;font-size:15px;line-height:1.8}
+body{padding:0 0 calc(100px + env(safe-area-inset-bottom))}
+main{max-width:640px;margin:auto;padding:14px 14px 24px}
+.tab{display:none}.tab.on{display:block}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:14px}
+h1{font-size:22px;font-weight:700;margin:0}h2{font-size:17px;font-weight:600;margin:0 0 10px}
+.mute{color:var(--mute);font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.banner{background:linear-gradient(120deg,var(--green),var(--teal));color:#fff;border-radius:var(--r);padding:16px;margin-bottom:14px;font-weight:500}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px;margin-bottom:10px;width:100%;border:0;text-align:right;font:inherit;color:inherit;cursor:pointer}
+.row .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--c) 16%,transparent);flex:none}
+.row .bd{flex:1;min-width:0}.row .t{display:flex;justify-content:space-between;font-weight:600}
+.bar{height:8px;border-radius:8px;background:var(--line);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c);border-radius:8px}
+.row .go{color:var(--mute)}
+nav{position:fixed;inset:auto 0 0 0;background:var(--card);box-shadow:0 -4px 18px rgba(40,80,60,.1);display:flex;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;min-width:64px;border:0;background:none;font:inherit;font-size:11px;color:var(--mute);padding:2px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button .pl{display:grid;place-items:center;width:52px;height:30px;border-radius:15px;transition:background .2s,color .2s}
+nav button svg,.row .ic svg,.btn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.row .ic{color:var(--c)}
+nav button.on{color:var(--ink);font-weight:600}nav button.on .pl{background:var(--green);color:#fff}nav button.on svg{stroke-width:2}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-h button,.btn{border:0;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);font:inherit;font-weight:600;border-radius:12px;padding:6px 12px;cursor:pointer}
+.btn.fill{background:var(--green);color:#fff}.btn.warn{background:color-mix(in srgb,#d33 14%,transparent);color:#c22}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.grid .w{font-size:12px;color:var(--mute)}
+.grid button{aspect-ratio:1;border:0;border-radius:12px;background:none;font:inherit;color:var(--ink);position:relative;cursor:pointer}
+.grid button.today{outline:2px solid var(--green)}.grid button.sel{background:var(--green);color:#fff}
+.grid button.fri{color:#d04a4a}.grid button.sel.fri{color:#fff}
+.grid button.mk::after{content:"";position:absolute;bottom:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--orange)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9;display:none;align-items:flex-end}
+.sheet.on{display:flex}.sheet>div{background:var(--card);width:100%;max-width:640px;margin:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
+textarea,select,input{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;margin:6px 0}
+.item{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.empty{color:var(--mute);text-align:center;padding:10px 0}
+#toast{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;z-index:20;display:none}
+.grid button.full::after{background:var(--green);width:8px;height:8px;margin-left:-4px}
+.t2{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;border-radius:14px;padding:5px 11px;cursor:pointer}
+.chip.on{background:var(--c,var(--green));border-color:var(--c,var(--green));color:#fff}
+.cl{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.cl button{aspect-ratio:1;border:0;border-radius:10px;background:var(--line);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.cl .done{background:var(--green);color:#fff}.cl .missed{background:#d04a4a;color:#fff}
+#hdr{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 0,#4C7A2C,#2F5219);color:#F8F1DF;padding:calc(12px + env(safe-area-inset-top)) 10px 16px;border-radius:0 0 26px 26px;box-shadow:0 8px 24px rgba(47,82,25,.3)}
+#hdr>.top2,#hdr>.cc{max-width:640px;margin-left:auto;margin-right:auto}
+#hdr .ver{position:absolute;top:calc(3px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:10px;opacity:.6;direction:ltr}
+.lf{position:absolute;width:62px;height:82px;pointer-events:none;z-index:0}
+.l1{top:-22px;left:-24px;transform:rotate(-25deg)}.l2{top:-22px;right:-24px;transform:scaleX(-1) rotate(-25deg)}
+.l3{bottom:-12px;left:-10px;transform:rotate(-8deg);z-index:2}.l4{bottom:-12px;right:-10px;transform:scaleX(-1) rotate(-8deg);z-index:2}
+.top2{display:flex;align-items:center;gap:6px;position:relative;z-index:2}
+.pill{display:flex;align-items:center;justify-content:center;gap:3px;flex:none;min-width:80px;height:46px;border:0;border-radius:23px;background:#F6EFD9;color:#2A4315;font:inherit;font-size:13.5px;font-weight:600;padding:0 10px;box-shadow:0 3px 8px rgba(0,0,0,.18);cursor:pointer}
+.tx{flex:1;min-width:0;text-align:right}.tx b{display:block;font-size:20px;font-weight:700;line-height:1.5}.tx span{font-size:11.5px;opacity:.85;white-space:nowrap}
+.badge{position:relative;flex:none;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#FFFBEA,#F4EBCF);border:4px solid #6C9A3B;box-shadow:0 0 0 3px rgba(246,239,217,.35),0 6px 14px rgba(0,0,0,.25);display:grid;place-items:center;cursor:pointer}
+.badge b{font-size:42px;font-weight:800;color:#2A4315;line-height:1}
+.bl{position:absolute;left:-18px;bottom:-14px;width:46px;height:60px;transform:rotate(-55deg);pointer-events:none}
+.cc{position:relative;z-index:1;margin-top:12px;background:#FBF4E1;border-radius:26px;padding:12px 10px 0;overflow:hidden;color:#1F2D14}
+.cap{display:flex;justify-content:space-between;align-items:center;margin:0 4px 8px;font-weight:600;font-size:14px}
+.cap button{border:0;border-radius:12px;background:#DCE4C0;color:#2A4315;font:inherit;font-size:12px;padding:3px 12px;cursor:pointer}
+.hd{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;background:#DCE4C0;border-radius:18px;padding:9px 2px;margin-bottom:8px;font-size:11px;font-weight:600;color:#3B4A27}
+.hg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px 4px}
+.hg>span{height:48px}
+.hg button{position:relative;height:48px;width:100%;border:1px solid #EDE3C8;background:rgba(255,255,255,.45);border-radius:14px;color:#1F2D14;font:inherit;font-size:18px;font-weight:700;cursor:pointer;padding:0}
+.hg button.fri{color:#C9484A}
+.hg button.sel{background:#E3EBC8;border-color:#6C9A3B;box-shadow:0 0 0 2px #6C9A3B inset}
+.hg button.today{background:#2F4F1B;border-color:#2F4F1B;color:#fff;box-shadow:0 0 0 4px rgba(232,224,138,.55)}
+.hg button.today::before{content:"";position:absolute;top:-10px;left:50%;width:24px;height:14px;transform:translateX(-25%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 14'%3E%3Cpath d='M2 12C4 4 10 1 14 2 13 8 8 12 2 12Z' fill='%236FA03A'/%3E%3Cpath d='M10 10C12 5 17 3 21 5 19 9 15 11 10 10Z' fill='%2389B94B'/%3E%3C/svg%3E") no-repeat center/contain}
+.hg button.mk::after{content:"";position:absolute;bottom:4px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:50%;background:#E8923B}
+.hg button.full::after{background:#3F7A22;width:8px;height:8px;margin-left:-4px}
+.hg button.today.full::after{background:#B7F08A}
+.hill{display:block;width:calc(100% + 20px);margin:6px -10px 0;height:100px;margin-top:0}
+nav{inset:auto 8px calc(8px + env(safe-area-inset-bottom)) 8px;max-width:624px;margin:0 auto;display:block;overflow:visible;padding:6px 4px;background:linear-gradient(180deg,#3F6D27,#2A4A18);border-radius:30px;border:1.5px solid rgba(246,239,217,.28);box-shadow:0 8px 22px rgba(30,60,15,.42)}
+nav::before,nav::after{content:"";position:absolute;top:-17px;width:34px;height:42px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 50'%3E%3Cpath d='M8 48C10 30 16 16 26 4' stroke='%234E7A2B' stroke-width='2' fill='none'/%3E%3Cg fill='%237FAA44'%3E%3Cellipse cx='12' cy='36' rx='9' ry='4' transform='rotate(-40 12 36)'/%3E%3Cellipse cx='24' cy='28' rx='9' ry='4' transform='rotate(30 24 28)'/%3E%3Cellipse cx='16' cy='18' rx='8' ry='3.6' transform='rotate(-45 16 18)'/%3E%3Cellipse cx='28' cy='10' rx='7' ry='3.4' transform='rotate(25 28 10)'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain;pointer-events:none}
+nav::before{left:-4px}nav::after{right:-4px;transform:scaleX(-1)}
+.ns{display:flex;overflow-x:auto;scrollbar-width:none;gap:2px}.ns::-webkit-scrollbar{display:none}
+nav button{position:relative;min-width:66px;color:#F1E9CC;font-size:11.5px;padding:6px 4px 5px;border-radius:24px;gap:3px}
+nav button:not(:last-child)::after{content:"";position:absolute;left:-1px;top:22%;bottom:22%;width:1px;background:rgba(246,239,217,.22)}
+nav button.on::after{display:none}
+nav button .pl{width:44px;height:34px;border-radius:17px;background:none}
+nav button.on{color:#2A4315;background:linear-gradient(#FDF7E3,#EFE7C4);box-shadow:0 0 16px rgba(246,239,217,.55)}
+nav button.on .pl{width:54px;height:40px;border-radius:20px;background:radial-gradient(circle at 50% 30%,#5A8A33,#2F5219);color:#F6EFD9}
+.pc{position:relative;border-radius:26px;padding:14px;margin-bottom:14px;overflow:hidden;min-height:176px;background:linear-gradient(135deg,#FBF4E1,#EEF1D2);border:1.5px solid #E2E4B8;box-shadow:0 6px 16px rgba(47,82,25,.18);color:#1F2D14}
+.pc.zohr{background:linear-gradient(135deg,#FFF6DE,#EDF1CE)}
+.pc.isha{background:linear-gradient(135deg,#40702A,#2B4D19);border-color:#5B8A3A;color:#F6EFD9}
+.pctab{position:absolute;top:0;right:0;width:62px;height:58px;border-radius:0 0 0 26px;background:#F6EFD9;color:#2F5F1E;display:grid;place-items:center;z-index:2}
+.pc.zohr .pctab{background:#FFF1C9;color:#E39A12}
+.pctab svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pch{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;margin:0 66px 12px 0;min-height:40px}
+.pch b{font-size:20px;font-weight:700}
+.pbadge{font-size:12px;border-radius:14px;padding:2px 10px;background:rgba(47,82,25,.12)}
+.pc.isha .pbadge{background:rgba(246,239,217,.2)}
+.ill{position:absolute;left:0;bottom:0;width:62%;height:auto;max-height:100%;z-index:0;pointer-events:none}
+.pcc{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px}
+.pchip{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 11px;border-radius:21px;border:1.5px solid #D5D9A6;background:linear-gradient(#F9F4DC,#ECE9C2);color:#2A4315;font:inherit;font-size:13.5px;font-weight:600;box-shadow:0 2px 5px rgba(47,82,25,.18),inset 0 1px 0 #fff;cursor:pointer}
+.pchip.on{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.28)}
+.pi{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#t-faith .card{background:linear-gradient(135deg,#FBF4E1,#F1F2D6);border:1.5px solid #E6E4BC;border-radius:26px;box-shadow:0 6px 16px rgba(47,82,25,.14);color:#1F2D14}
+#t-faith .card .mute{color:#5E6F52}
+#t-faith .card textarea,#t-faith .card input{background:#FFFBEC;border-color:#E0DDB4;color:#1F2D14}
+#t-faith .chip{border:1.5px solid #D5D9A6;background:linear-gradient(#F9F4DC,#ECE9C2);color:#2A4315;font-weight:600;border-radius:20px;padding:6px 14px;box-shadow:0 2px 5px rgba(47,82,25,.12)}
+#t-faith .chip.on{background:var(--c,#2F5F1E);border-color:var(--c,#2F5F1E);color:#fff}
+.hb{min-height:0}.hb .hs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.hhg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.hhg button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 0;font:inherit;cursor:pointer}.hhg .done{background:var(--green);color:#fff}.hhg .missed{background:var(--orange);color:#fff}.hhg .rest{background:var(--purple);color:#fff}.hhg .out{opacity:.4}.hin{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1.5px solid var(--line);border-radius:12px;margin:6px 0 10px}
+.hm{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.hc{aspect-ratio:1;border:0;border-radius:8px;font:inherit;font-size:11px;color:var(--ink);cursor:pointer;padding:0;line-height:1.1;display:grid;place-items:center;align-content:center}
+.hc small{display:block;font-size:8px;opacity:.85}
+.hc.hm0{background:var(--line)}.hc.hm1{background:rgba(46,158,107,.28)}.hc.hm2{background:rgba(46,158,107,.5)}.hc.hm3{background:rgba(46,158,107,.78);color:#fff}.hc.hm4{background:#23805A;color:#fff}.hc.hmn{background:rgba(185,64,64,.6);color:#fff}
+.hc.sel{outline:2px solid var(--ink);outline-offset:1px}
+.hsw{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px}
+.chs{width:100%;height:auto;display:block}
+.thtop{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:10px;overflow:hidden}
+.thh{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;border:0;font:inherit;color:var(--ink);padding:14px 16px;cursor:pointer;text-align:start}
+.thb{padding:4px 16px 12px;border-top:1px solid var(--line)}
+.thit{width:100%;display:flex;justify-content:space-between;gap:8px;background:none;border:0;font:inherit;color:var(--ink);text-align:start;padding:10px 0;cursor:pointer}
+.hc.hsg{background:#23805A;color:#fff}.hc.hsy{background:#E8B83A;color:#3a2c00}.hc.hsr{background:#C9504A;color:#fff}
+.rb{display:flex;gap:6px;align-items:flex-end;height:64px}.rb>div{flex:1;text-align:center}.rb i{display:block;width:100%;border-radius:6px;background:var(--green)}
+.tk{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.tk .ck{flex:0 0 auto;width:28px;height:28px;border-radius:9px;border:2px solid var(--line);background:var(--bg);color:#fff;font:inherit;cursor:pointer;padding:0}.tk .ck.on{background:var(--green);border-color:var(--green)}.tk.dn .tt{text-decoration:line-through;opacity:.55}.tk .tt{flex:1;min-width:0}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.kv>div{background:var(--bg);border-radius:14px;padding:10px;text-align:center}.kv b{display:block;font-size:20px}
+.up{color:#2E9E6B}.dw{color:#B94040}
+.lg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.lg .btn{width:100%}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main>
+ <section class="tab on" id="t-home"></section>
+ <section class="tab" id="t-faith"></section>
+ <section class="tab" id="t-thanks"></section>
+ <section class="tab" id="t-edu"></section>
+ <section class="tab" id="t-work"></section>
+ <section class="tab" id="t-goals"></section>
+ <section class="tab" id="t-habits"></section>
+ <section class="tab" id="t-life"></section>
+ <section class="tab" id="t-stats"></section>
+ <section class="tab" id="t-archive"></section>
+ <section class="tab" id="t-settings"></section>
+</main>
+<nav id="nav"></nav>
+<div class="sheet" id="sheet"><div id="sheetBody"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ============ ابزارهای پایه ============ */
+const $=(s,r=document)=>r.querySelector(s);
+const FA=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const div=(a,b)=>Math.trunc(a/b),mod=(a,b)=>a-b*div(a,b);
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2800)}
+
+/* ============ مرحله ۲: زیرساخت تقویم شمسی مشترک ============ */
+const J=(()=>{
+ const BR=[-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
+ const MONTHS=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+ const WD=["شنبه","یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه"];
+ function cal(jy){let gy=jy+621,leapJ=-14,jp=BR[0],jm,jump,n,i;
+  if(jy<jp||jy>=BR[BR.length-1])throw new Error("سال خارج از بازه پشتیبانی‌شده است");
+  for(i=1;i<BR.length;i++){jm=BR[i];jump=jm-jp;if(jy<jm)break;leapJ+=div(jump,33)*8+div(mod(jump,33),4);jp=jm}
+  n=jy-jp;leapJ+=div(n,33)*8+div(mod(n,33)+3,4);
+  if(mod(jump,33)===4&&jump-n===4)leapJ++;
+  const leapG=div(gy,4)-div((div(gy,100)+1)*3,4)-150,march=20+leapJ-leapG;
+  if(jump-n<6)n=n-jump+div(jump+4,33)*33;
+  let leap=mod(mod(n+1,33)-1,4);if(leap===-1)leap=4;
+  return{leap,gy,march}}
+ const g2d=(y,m,d)=>div((y+div(m-8,6)+100100)*1461,4)+div(153*mod(m+9,12)+2,5)+d-34840408-div(div(y+100100+div(m-8,6),100)*3,4)+752;
+ function d2g(j){let x=4*j+139361631;x+=div(div(4*j+183187720,146097)*3,4)*4-3908;
+  const i=div(mod(x,1461),4)*5+308,gd=div(mod(i,153),5)+1,gm=mod(div(i,153),12)+1;
+  return[div(x,1461)-100100+div(8-gm,6),gm,gd]}
+ const j2d=(jy,jm,jd)=>{const r=cal(jy);return g2d(r.gy,3,r.march)+(jm-1)*31-div(jm,7)*(jm-7)+jd-1};
+ function d2j(j){const gy=d2g(j)[0];let jy=gy-621,r=cal(jy);const f=g2d(gy,3,r.march);let k=j-f,jm,jd;
+  if(k>=0){if(k<=185){return[jy,1+div(k,31),mod(k,31)+1]}k-=186}else{jy--;k+=179;if(r.leap===1)k++}
+  return[jy,7+div(k,30),mod(k,30)+1]}
+ const isLeap=y=>cal(y).leap===0;
+ const len=(y,m)=>m<=6?31:m<=11?30:isLeap(y)?30:29;
+ const wd=(y,m,d)=>mod(j2d(y,m,d)+2,7); // شنبه=۰
+ const p2=n=>String(n).padStart(2,"0");
+ const iso=(y,m,d)=>{const g=d2g(j2d(y,m,d));return g[0]+"-"+p2(g[1])+"-"+p2(g[2])}; // تاریخ استاندارد قابل پردازش
+ const fromIso=s=>{const[a,b,c]=s.split("-").map(Number);return d2j(g2d(a,b,c))};
+ const today=()=>{const n=new Date();return d2j(g2d(n.getFullYear(),n.getMonth()+1,n.getDate()))};
+ const fmt=(y,m,d)=>FA(d)+" "+MONTHS[m-1]+" "+FA(y);
+ const shift=(s,n)=>{const[a,b,c]=s.split("-").map(Number),x=new Date(Date.UTC(a,b-1,c+n));return x.getUTCFullYear()+"-"+p2(x.getUTCMonth()+1)+"-"+p2(x.getUTCDate())};
+ return{MONTHS,WD,isLeap,len,wd,iso,fromIso,today,fmt,shift}
+})();
+
+/* تقویم مشترک: همه بخش‌ها از همین کامپوننت و همین پایگاه داده استفاده می‌کنند */
+const VERSION="2.6";
+let SEL=J.iso(...J.today()),HC,CUR="home";
+const GM=["ژانویه","فوریه","مارس","آوریل","مه","ژوئن","ژوئیه","اوت","سپتامبر","اکتبر","نوامبر","دسامبر"];
+function setSel(i){SEL=i;HC&&HC.goto(i)}
+function rerender(){if(CUR==="home")renderHome();if(CUR==="faith"){FD.more=null;renderFaith()}if(CUR==="habits")renderHabits();if(CUR==="thanks")renderThanks();if(RL[CUR])renderRealm(CUR);if(CUR==="life")renderLife();if(CUR==="goals")renderGoals()}
+/* هدر تقویم مشترک: بالای همه‌ی تب‌ها، تنها یک نمونه */
+const Cal={
+ create(el,{onPick}={}){
+  const t=J.today(),T=J.iso(...t),s={y:t[0],m:t[1]};
+  const chev=d=>`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const tree=x=>`<path d="M${x} 86l5-15 5 15z"/>`;
+  async function draw(){
+   const n=J.len(s.y,s.m),first=J.wd(s.y,s.m,1),a=J.iso(s.y,s.m,1),b=J.iso(s.y,s.m,n);
+   const marks=new Set(),full=new Set();
+   try{const by={};(await DB.byRange(a,b)).forEach(r=>{marks.add(r.date);(by[r.date]=by[r.date]||[]).push(r)});for(const k in by)if(isFull(by[k]))full.add(k)}catch(e){}
+   const[sy,sm,sd]=J.fromIso(SEL),off=s.y!==sy||s.m!==sm||SEL!==T;
+   const lf=c=>`<svg class="lf ${c}" viewBox="0 0 60 80" aria-hidden="true"><use href="#sp"/></svg>`;
+   let h=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="sp" viewBox="0 0 60 80"><path d="M30 78C27 50 31 28 40 4" stroke="#4E7A2B" stroke-width="2.4" fill="none" stroke-linecap="round"/><g fill="#7FAA44"><ellipse cx="20" cy="58" rx="12" ry="5.5" transform="rotate(-38 20 58)"/><ellipse cx="42" cy="48" rx="12" ry="5.5" transform="rotate(32 42 48)" fill="#8DB84E"/><ellipse cx="19" cy="36" rx="11" ry="5" transform="rotate(-42 19 36)"/><ellipse cx="46" cy="26" rx="11" ry="5" transform="rotate(35 46 26)" fill="#8DB84E"/><ellipse cx="38" cy="10" rx="9" ry="4.5" transform="rotate(-20 38 10)"/></g></symbol></defs></svg>
+   ${lf("l1")}${lf("l2")}${lf("l3")}${lf("l4")}<span class="ver">V:${VERSION}</span>
+   <div class="top2"><button class="pill" data-a="n">${chev("M9 6l6 6-6 6")}ماه بعد</button>
+   <div class="tx"><b>${J.WD[J.wd(sy,sm,sd)]}</b><span>${FA(sd)} ${J.MONTHS[sm-1]} ${FA(sy)}</span></div>
+   <div class="badge" data-a="t"><b>${FA(sd)}</b><svg class="bl" viewBox="0 0 60 80" aria-hidden="true"><use href="#sp"/></svg></div>
+   <button class="pill" data-a="p">ماه قبل${chev("M15 6l-6 6 6 6")}</button></div>
+   <div class="cc">${off?`<div class="cap"><span>${J.MONTHS[s.m-1]} ${FA(s.y)}${J.isLeap(s.y)?" · کبیسه":""}</span><button data-a="t">برو به امروز</button></div>`:""}
+   <div class="hd">${J.WD.map(x=>`<span>${x}</span>`).join("")}</div><div class="hg">`;
+   for(let i=0;i<first;i++)h+="<span></span>";
+   for(let d=1;d<=n;d++){const i=J.iso(s.y,s.m,d),w=(first+d-1)%7;
+    h+=`<button data-d="${i}" class="${w===6?"fri ":""}${marks.has(i)?"mk ":""}${full.has(i)?"full ":""}${i===T?"today ":""}${i===SEL?"sel":""}">${FA(d)}</button>`}
+   h+=`</div><svg class="hill" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><circle cx="150" cy="58" r="26" fill="#F3DB8A"/><path d="M0 62C60 50 110 58 170 54S300 44 400 58V100H0Z" fill="#D6DBAE"/><path d="M0 74C70 58 130 80 210 70S330 56 400 72V100H0Z" fill="#AEBD7A"/><g fill="#587A2C">${[40,70,110,250,290,330,365].map(tree).join("")}</g><path d="M0 88C90 76 170 94 260 86S360 80 400 88V100H0Z" fill="#6F8C3C"/></svg></div>`;
+   el.innerHTML=h}
+  function step(k){let y=s.y,m=s.m+k;if(m>12){m=1;y++}if(m<1){m=12;y--}try{J.len(y,m);s.y=y;s.m=m;draw()}catch(x){toast(x.message)}}
+  el.onclick=e=>{const b=e.target.closest("[data-a],[data-d]");if(!b)return;const a=b.dataset.a;
+   if(b.dataset.d){SEL=b.dataset.d;draw();onPick&&onPick(SEL);return}
+   if(a==="p")step(-1);if(a==="n")step(1);
+   if(a==="t"){s.y=t[0];s.m=t[1];SEL=T;draw();onPick&&onPick(SEL)}};
+  draw();
+  return{refresh:draw,goto(i){SEL=i;const j=J.fromIso(i);s.y=j[0];s.m=j[1];draw()}}}
+};
+
+/* ============ مرحله ۳: لایه ذخیره‌سازی (IndexedDB) ============ */
+const DB=(()=>{
+ const NAME="masir-roshd",VER=1;let db;
+ /* مهاجرت کنترل‌شده: هر نسخه یک گام؛ هیچ گامی داده را پاک نمی‌کند */
+ const MIG={1(d){const r=d.createObjectStore("records",{keyPath:"id"});
+  ["date","type","domain"].forEach(k=>r.createIndex(k,k));r.createIndex("type_date",["type","date"]);
+  d.createObjectStore("settings",{keyPath:"key"});
+  d.createObjectStore("goalHistory",{keyPath:"id"}).createIndex("goal","goal");
+  d.createObjectStore("meta",{keyPath:"key"})}};
+ const STORES=["records","settings","goalHistory","meta"];
+ const open=()=>new Promise((res,rej)=>{const q=indexedDB.open(NAME,VER);
+  q.onupgradeneeded=e=>{for(let v=e.oldVersion+1;v<=e.newVersion;v++)MIG[v](q.result)};
+  q.onsuccess=()=>{db=q.result;db.onversionchange=()=>db.close();res()};
+  q.onerror=()=>rej(q.error);q.onblocked=()=>rej(new Error("پایگاه داده توسط تب دیگری قفل شده است"))});
+ const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+ const run=(st,mode,fn)=>new Promise((res,rej)=>{let out;const t=db.transaction(st,mode);
+  t.oncomplete=()=>res(out);t.onabort=t.onerror=()=>rej(t.error||new Error("تراکنش ناموفق بود"));
+  Promise.resolve(fn(t)).then(v=>out=v,rej)});
+ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ /* ساختار رکورد: id, type, domain, date(استاندارد), dateFa(نمایشی), status, target, actual, points, note, createdAt, updatedAt */
+ async function save(rec){const now=new Date().toISOString();
+  const r=Object.assign({id:uid(),createdAt:now,status:"done",target:null,actual:null,points:0,note:""},rec,{updatedAt:now});
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date))throw new Error("تاریخ نامعتبر است");
+  r.dateFa=J.fmt(...J.fromIso(r.date));
+  await run("records","readwrite",t=>{t.objectStore("records").put(r)});return r}
+ const remove=id=>run("records","readwrite",t=>{t.objectStore("records").delete(id)});
+ const byRange=(a,b)=>run("records","readonly",t=>rq(t.objectStore("records").index("date").getAll(IDBKeyRange.bound(a,b))));
+ const all=s=>run(s,"readonly",t=>rq(t.objectStore(s).getAll()));
+ const getMeta=k=>run("meta","readonly",t=>rq(t.objectStore("meta").get(k))).then(x=>x&&x.value);
+ const setMeta=(k,v)=>run("meta","readwrite",t=>{t.objectStore("meta").put({key:k,value:v})});
+ async function exportAll(){const data={};for(const s of STORES)data[s]=await all(s);
+  await setMeta("lastBackup",new Date().toISOString());
+  return{app:"masir-e-roshd",schema:VER,exportedAt:new Date().toISOString(),data}}
+ function validate(o){
+  if(!o||o.app!=="masir-e-roshd")return"این فایل پشتیبان «مسیر رشد» نیست";
+  if(!Number.isInteger(o.schema)||o.schema>VER)return"این فایل از نسخه جدیدتری از برنامه ساخته شده است";
+  if(!o.data||!Array.isArray(o.data.records))return"ساختار فایل ناقص است";
+  for(const r of o.data.records)if(!r.id||!r.type||!/^\d{4}-\d{2}-\d{2}$/.test(r.date||""))return"رکورد نامعتبر در فایل وجود دارد";
+  return null}
+ /* mode: merge (ادغام با تشخیص تکراری) | replace (جایگزینی کامل) — در یک تراکنش */
+ async function importAll(o,mode){const c={added:0,updated:0,duplicate:0};
+  await run(STORES,"readwrite",async t=>{
+   if(mode==="replace")STORES.forEach(s=>t.objectStore(s).clear());
+   for(const s of STORES){const st=t.objectStore(s),key=st.keyPath;
+    for(const x of o.data[s]||[]){
+     if(mode==="merge"&&s==="records"){const old=await rq(st.get(x.id));
+      if(old){if(old.updatedAt===x.updatedAt){c.duplicate++;continue}
+       if(old.updatedAt>x.updatedAt){c.duplicate++;continue}c.updated++}else c.added++}
+     else if(mode==="replace"&&s==="records")c.added++;
+     if(mode==="merge"&&s!=="records"){const old=await rq(st.get(x[key]));if(old)continue}
+     st.put(x)}}});
+  return c}
+ async function storage(){const e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null;
+  const p=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():false;return{e,p}}
+ const persist=()=>navigator.storage&&navigator.storage.persist?navigator.storage.persist():false;
+ const getSet=k=>run("settings","readonly",t=>rq(t.objectStore("settings").get(k))).then(x=>x&&x.value);
+ const putSet=(k,v)=>run("settings","readwrite",t=>{t.objectStore("settings").put({key:k,value:v})});
+ return{getSet,putSet,open,save,remove,byRange,all,getMeta,setMeta,exportAll,validate,importAll,storage,persist,VER}
+})();
+
+/* ============ مرحله ۱: قالب و ساختار اصلی ============ */
+const ICON={
+home:'<path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/>',
+faith:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M17 4v3M15.5 5.5h3"/>',
+edu:'<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 1h13v-3M8 7h7"/>',
+work:'<rect x="3" y="8" width="18" height="12" rx="3"/><path d="M9 8V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V8M3 13h18"/>',
+goals:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/>',
+habits:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+life:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+stats:'<path d="M5 20V11M12 20V4M19 20v-6"/>',
+archive:'<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',
+settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+task:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>'};
+ICON.thanks='<path d="M12 3v3M5.6 6.6l2 2M18.4 6.6l-2 2"/><path d="M3 14c3 0 4 1 6 3.5h5.5a2 2 0 0 0 0-4H12M21 14c-3 0-4 1-6 3.5"/>';
+const I=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+const TABS=[
+ ["home","خانه","home"],["faith","دین و زندگی","faith"],["thanks","شکرگزاری","thanks"],["edu","آموزش","edu"],["work","کار","work"],["goals","اهداف","goals"],
+ ["habits","عادت‌ها","habits"],["life","تفریح","life"],["stats","آمار","stats"],["archive","آرشیو","archive"],["settings","تنظیمات","settings"]];
+const PLAN={edu:[6,"برنامه‌ها و پیشرفت آموزشی"],work:[7,"کارها و فعالیت‌های شغلی"],goals:[8,"اهداف پویا با تاریخچه تغییر"],habits:[9,"عادت‌ها و استمرار"],life:[10,"تفریح و زندگی شخصی"],stats:[11,"گزارش‌ها و مقایسه دوره‌ها"],archive:[12,"آرشیو روزانه تا سالانه و جست‌وجو"]};
+function go(id){CUR=id;document.querySelectorAll(".tab").forEach(e=>e.classList.toggle("on",e.id==="t-"+id));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===id));scrollTo(0,0);
+ if(id==="home")renderHome();if(id==="faith")renderFaith();if(id==="thanks")renderThanks();if(RL[id])renderRealm(id);if(id==="life")renderLife();if(id==="goals")renderGoals();if(id==="stats")renderStats();if(id==="archive")renderArchive();if(id==="settings")renderSettings();if(id==="habits")renderHabits()}
+$("#nav").innerHTML='<div class="ns">'+TABS.map(([id,n,i])=>`<button data-t="${id}"><span class="pl">${I(i)}</span>${n}</button>`).join("")+"</div>";
+$("#nav").onclick=e=>{const b=e.target.closest("button");if(b)go(b.dataset.t)};
+Object.entries(PLAN).forEach(([id,[st,txt]])=>{$("#t-"+id).innerHTML=`<div class="top"><h1>${TABS.find(t=>t[0]===id)[1]}</h1></div><div class="card"><div class="empty">${txt}<br>این تب در مرحله ${FA(st)} توسعه ساخته می‌شود؛ زیرساخت تقویم و داده از همین حالا آماده است.</div></div>`});
+
+/* ---- خانه ---- */
+const STATS=[["عادت‌های انجام‌شده امروز","habits","--green","habits"],["کارهای تکمیل‌شده","task","--blue","work"],["اهداف فعال","goals","--purple","goals"],
+ ["پیشرفت معنوی","faith","--teal","faith"],["پیشرفت آموزشی","edu","--blue","edu"],["پیشرفت شغلی","work","--orange","work"],
+ ["پیشرفت شخصی و تفریحی","life","--purple","life"],["پایبندی به برنامه روزانه","cal","--green","stats"]];
+const TL={prayer:"نماز",quran:"قرآن",dhikr:"ذکر",gratitude:"شکرگزاری",chelleh:"چله",good:"کار خوب",bad:"کار بد",slip:"لغزش",thanks:"شکرگزاری موضوعی",leisure:"تفریح"};
+async function delRec(id){if(!confirm("این سابقه حذف شود؟"))return;try{await DB.remove(id);HC.refresh();renderHome()}catch(e){toast("حذف نشد")}}
+async function renderHome(){
+ const[y,m,d]=J.fromIso(SEL);let rs=[];try{rs=await DB.byRange(SEL,SEL)}catch(e){}
+ const pd=rs.filter(prOk).length,q=rs.find(r=>r.type==="quran"),g=rs.find(r=>r.type==="gratitude");
+ const sp=rs.some(r=>FT.includes(r.type))?Math.round((pd+(q&&q.actual>=q.target?1:0)+(g&&(g.items||[]).length>=2?1:0))/5*100):null;
+ const HV=await homeVals(rs,sp);
+ $("#t-home").innerHTML=`<div class="top"><h1>مسیر رشد</h1><button class="btn" onclick="go('settings')" aria-label="تنظیمات">${I("settings")}</button></div>
+ <div class="banner">هر روزِ ثبت‌شده، یک گام واقعی در مسیر است.</div>
+ <div id="stats">${STATS.map(([n,i,c,tab],k)=>{const v=HV[k];return `<button class="row" style="--c:var(${c})" onclick="go('${tab}')"><span class="ic">${I(i)}</span><span class="bd"><span class="t"><span>${n}</span><span>${v===null?"—":FA(v)+"٪"}</span></span><div class="bar"><i style="width:${v||0}%"></i></div><span class="mute">${v===null?"هنوز داده‌ای ثبت نشده":HT[k]}</span></span><span class="go">‹</span></button>`}).join("")}</div>
+ <div id="hm"></div>
+ <div class="card"><h2>یادداشت برای ${J.fmt(y,m,d)}</h2><textarea id="qn" rows="2" placeholder="چه چیزی به ذهنت رسید؟"></textarea><button class="btn fill" id="qnSave">ذخیره یادداشت</button>${rs.filter(r=>r.type==="note").map(r=>`<div class="item"><span>${esc(r.note)}</span><button class="btn warn" onclick="delRec('${r.id}')">حذف</button></div>`).join("")}</div>
+ <div class="card"><h2>فعالیت‌های اخیر</h2><div id="recent"></div></div>`;
+ $("#qnSave").onclick=async()=>{const v=$("#qn").value.trim();if(!v)return toast("متن یادداشت خالی است");
+  try{await DB.save({type:"note",domain:"general",date:SEL,note:v});toast("یادداشت ذخیره شد");HC.refresh();renderHome()}catch(e){toast("ذخیره نشد: "+e.message)}};
+ homeInsights();
+ try{const r=(await DB.all("records")).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)).slice(0,5);
+  $("#recent").innerHTML=r.length?r.map(x=>`<div class="item"><span>${x.type==="note"?esc(x.note):(TL[x.type]||x.type)+(x.type==="quran"?" · "+FA(x.actual)+" صفحه":["good","bad","slip","thanks","leisure"].includes(x.type)?" · "+esc(x.note):"")}</span><span class="mute">${x.dateFa}</span></div>`).join(""):'<div class="empty">هنوز فعالیتی ثبت نشده است. از تقویم بالا یک روز را انتخاب کنید.</div>'}catch(e){$("#recent").textContent="خواندن اطلاعات ناموفق بود"}}
+
+/* ---- تنظیمات: پشتیبان‌گیری و وضعیت ذخیره‌سازی ---- */
+async function renderSettings(){
+ const s=await DB.storage(),lb=await DB.getMeta("lastBackup"),n=(await DB.all("records")).length;
+ const mb=x=>FA((x/1048576).toFixed(1));
+ $("#t-settings").innerHTML=`<div class="top"><h1>تنظیمات</h1></div>
+ <div class="card"><h2>پشتیبان‌گیری</h2><p class="mute">تعداد سوابق: ${FA(n)}<br>آخرین پشتیبان: ${lb?J.fmt(...J.fromIso(lb.slice(0,10))):"هنوز تهیه نشده"}</p>
+ <button class="btn fill" id="bk">دریافت نسخه پشتیبان (JSON)</button>
+ <p class="mute">بازیابی از فایل:</p><input type="file" id="fl" accept=".json,application/json">
+ <div id="imp"></div></div>
+ <div class="card"><h2>درباره</h2><p class="mute">مسیر رشد · نسخه V:${VERSION}</p></div>
+ <div class="card"><h2>فضای ذخیره‌سازی</h2><p class="mute">${s.e?`استفاده‌شده: ${mb(s.e.usage)} مگابایت از حدود ${mb(s.e.quota)} مگابایت (وابسته به دستگاه و مرورگر)`:"اطلاعات فضا در این مرورگر در دسترس نیست"}<br>ذخیره‌سازی پایدار: ${s.p?"فعال":"غیرفعال"}</p>
+ ${s.p?"":'<button class="btn" id="ps">درخواست ذخیره‌سازی پایدار</button>'}</div>`;
+ $("#bk").onclick=async()=>{try{const o=await DB.exportAll(),a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));
+  const t=J.today();a.download=`masir-roshd-backup-${J.iso(...t)}.json`;a.click();toast("پشتیبان تهیه شد");renderSettings()}catch(e){toast("پشتیبان‌گیری ناموفق بود")}};
+ if($("#ps"))$("#ps").onclick=async()=>{toast(await DB.persist()?"فعال شد":"مرورگر درخواست را نپذیرفت");renderSettings()};
+ $("#fl").onchange=async e=>{const f=e.target.files[0];if(!f)return;let o;
+  try{o=JSON.parse(await f.text())}catch(x){return $("#imp").innerHTML='<p class="mute">فایل خوانده نشد؛ JSON معتبر نیست.</p>'}
+  const err=DB.validate(o);if(err)return $("#imp").innerHTML=`<p class="mute">${err}</p>`;
+  $("#imp").innerHTML=`<p>فایل معتبر است: ${FA(o.data.records.length)} سابقه.</p><button class="btn fill" data-m="merge">ادغام با اطلاعات فعلی</button> <button class="btn warn" data-m="replace">جایگزینی کامل</button>`;
+  $("#imp").onclick=async ev=>{const m=ev.target.dataset.m;if(!m)return;
+   if(m==="replace"&&!confirm("تمام اطلاعات فعلی با این فایل جایگزین می‌شود. ادامه می‌دهید؟"))return;
+   try{const c=await DB.importAll(o,m);toast(`افزوده: ${FA(c.added)}، به‌روز: ${FA(c.updated)}، تکراری: ${FA(c.duplicate)}`);renderSettings()}catch(x){toast("بازیابی ناموفق بود؛ اطلاعات قبلی دست‌نخورده ماند")}}}}
+
+/* ============ مرحله ۵: دین و زندگی ============ */
+const FT=["prayer","quran","dhikr","gratitude","chelleh","good","bad","slip"];
+const PS=[["onTime","اول وقت","#3E7A22"],["taqibat","با تعقیبات","#1FA6A0"],["late","با تأخیر","#E8841F"],["qaza","قضا","#2F4F1B"],["missed","نخوانده","#B94040"]];
+const SLOTS=[["subh","صبح"],["zohr","ظهر و عصر"],["isha","مغرب و عشا"]];
+const WDH=["یا رب‌العالمین","یا ذاالجلال والاکرام","یا قاضی‌الحاجات","یا ارحم‌الراحمین","یا حی یا قیوم","اللهم صل علی محمد و آل محمد","اللهم عجل لولیک الفرج"];
+const defF=()=>({pts:{onTime:10,taqibat:5,late:5,qaza:0,missed:-5,page:1,chelleh:5,good:3,bad:-3,slip:-1},quran:[{from:"0000-01-01",pages:5}],
+ dhikr:WDH.map((n,i)=>({id:"wd"+i,name:n,target:100,wd:i})).concat([{id:"salavat",name:"صلوات",target:100,wd:null}]),chelleh:[]});
+const FD={d:null,F:null,cal:null,more:null};
+const saveF=()=>DB.putSet("faith",FD.F);
+const goalFor=d=>{let g=FD.F.quran[0].pages;for(const e of FD.F.quran)if(e.from<=d)g=e.pages;return g};
+const prOk=r=>r.type==="prayer"&&(r.status==="onTime"||r.status==="taqibat"||r.status==="late");
+/* روز کامل: سه گروه نماز در وقت/با تأخیر + هدف قرآن + حداقل دو شکرگزاری */
+const isFull=rs=>{const q=rs.find(r=>r.type==="quran"),g=rs.find(r=>r.type==="gratitude");
+ return rs.filter(prOk).length===3&&!!q&&q.actual>=q.target&&!!g&&(g.items||[]).length>=2};
+const put=(rec,old)=>DB.save(Object.assign({domain:"faith"},rec,old?{createdAt:old.createdAt}:{}));
+const one=async(id,d)=>(await DB.byRange(d,d)).find(r=>r.id===id);
+const sig=n=>(n>0?"+":"")+FA(n);
+$("#t-faith").innerHTML='<div id="fz"></div>';
+async function renderFaith(){try{
+ if(!FD.F)await loadF();
+ FD.d=SEL;
+ const F=FD.F,d=FD.d,[y,m,dd]=J.fromIso(d),w=J.wd(y,m,dd);
+ const recs=await DB.byRange(d,d),R={};recs.forEach(r=>R[r.id]=r);
+ const sc=recs.filter(r=>FT.includes(r.type)).reduce((a,r)=>a+(r.points||0),0);
+ const [wk,mo]=await Promise.all([DB.byRange(J.shift(d,-6),d),DB.byRange(J.iso(y,m,1),J.iso(y,m,J.len(y,m)))]);
+ const sum=rs=>{const f=rs.filter(r=>FT.includes(r.type)),by={};f.forEach(r=>(by[r.date]=by[r.date]||[]).push(r));
+  return{p:f.reduce((a,r)=>a+(r.points||0),0),q:f.filter(r=>r.type==="quran").reduce((a,r)=>a+(r.actual||0),0),n:f.filter(prOk).length,days:Object.keys(by).length,full:Object.values(by).filter(isFull).length}};
+ const chs=await Promise.all(F.chelleh.map(async c=>({c,rs:(await DB.byRange(c.start,J.shift(c.start,39))).filter(r=>r.type==="chelleh"&&r.note===c.id)})));
+ const IC={clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+ const pi=n=>`<svg viewBox="0 0 24 24" class="pi" aria-hidden="true">${IC[n]}</svg>`;
+ const TI={subh:'<path d="M12 4v3M7 13a5 5 0 0 1 10 0M6 13h12v8H6zM3 21h18M4 21V10M20 21V10"/>',zohr:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>',isha:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M17 4v3M15.5 5.5h3"/>'};
+ const IL=(b)=>`<svg class="ill" viewBox="0 0 200 120" preserveAspectRatio="xMinYMax meet" aria-hidden="true">${b}</svg>`;
+ const ILL={
+  subh:IL('<circle cx="85" cy="62" r="50" fill="#F3EBB5" opacity=".55"/><path d="M0 120V96Q50 74 110 92T200 96V120Z" fill="#BCCF8A"/><path d="M0 120V104Q70 88 140 104T200 100V120Z" fill="#9DB86A"/><g fill="#6F9742"><path d="M62 94V78a23 23 0 0 1 46 0v16z"/><rect x="82" y="50" width="6" height="6"/><rect x="84" y="42" width="2" height="8"/><rect x="44" y="52" width="7" height="42"/><path d="M44 52l3.5-10 3.5 10z"/><rect x="118" y="60" width="7" height="34"/><path d="M118 60l3.5-9 3.5 9z"/></g><g fill="#F5EFC8"><rect x="70" y="84" width="4" height="8" rx="2"/><rect x="83" y="84" width="4" height="8" rx="2"/><rect x="96" y="84" width="4" height="8" rx="2"/></g><path d="M120 28q4-5 8 0M140 40q3-4 6 0" stroke="#7B8E4D" fill="none" stroke-width="1.5"/><use href="#sp" x="0" y="60" width="40" height="52"/>'),
+  zohr:IL('<circle cx="100" cy="82" r="18" fill="#F6C85F"/><path d="M0 120V84Q50 58 112 84T200 88V120Z" fill="#CFDDA3"/><path d="M0 120V98Q60 78 120 100T200 98V120Z" fill="#A7BE72"/><g fill="#4F7A2C"><path d="M18 112l9-30 9 30z"/><path d="M34 112l7-22 7 22z"/><path d="M50 112l6-18 6 18z"/><path d="M6 112l6-18 6 18z"/></g><path d="M0 120V108Q60 98 130 112T200 110V120Z" fill="#7FA24A"/>'),
+  isha:IL('<circle cx="90" cy="82" r="46" fill="#E8E08A" opacity=".22"/><path d="M0 120V92Q50 70 110 90T200 94V120Z" fill="#4A7A2C"/><path d="M0 120V104Q70 90 140 104T200 102V120Z" fill="#33591E"/><g fill="#1F3D12"><path d="M62 98V84a23 23 0 0 1 46 0v14z"/><rect x="44" y="60" width="7" height="38"/><path d="M44 60l3.5-10 3.5 10z"/><rect x="118" y="68" width="7" height="30"/><path d="M118 68l3.5-9 3.5 9z"/></g><g fill="#F0E08A"><rect x="72" y="88" width="4" height="7" rx="2"/><rect x="84" y="88" width="4" height="7" rx="2"/><rect x="96" y="88" width="4" height="7" rx="2"/></g><use href="#sp" x="0" y="70" width="40" height="52"/>')};
+ const pr=SLOTS.map(([k,n])=>{const r=R[`prayer:${d}:${k}`];
+  return `<div class="pc ${k}"><div class="pctab"><svg viewBox="0 0 24 24" aria-hidden="true">${TI[k]}</svg></div>${ILL[k]}<div class="pch"><b>${n}</b><span class="pbadge">${r?sig(r.points):'<svg viewBox="0 0 24 24" class="pi" style="width:14px;height:14px;vertical-align:-2px"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg> ثبت‌نشده'}</span></div><div class="pcc">${PS.map(([s,l,c])=>{const on=r&&r.status===s;return `<button class="pchip${on?" on":""}" style="--c:${c}" data-act="pr" data-k="${k}" data-s="${s}">${pi(s==="missed"?"x":on?"check":"clock")}${l} (${sig(F.pts[s])})</button>`}).join("")}</div></div>`}).join("");
+ const q=R[`quran:${d}`],g=q?q.target:goalFor(d),qa=q?q.actual:0;
+ const dk=F.dhikr.filter(x=>x.wd===w||x.wd===null).map(x=>{const r=R[`dhikr:${d}:${x.id}`],a=r?r.actual:0,t=r?r.target:x.target;
+  return `<div class="item" style="align-items:center"><div><b>${esc(x.name)}</b><div class="mute">${FA(a)} از ${FA(t)}${r?" · "+sig(r.points):""}</div></div><div class="chips"><button class="chip" data-act="dk" data-i="${x.id}" data-n="-1">−</button><button class="chip on" style="--c:#2E9E6B" data-act="dk" data-i="${x.id}" data-n="1">+۱</button><button class="chip" data-act="dk" data-i="${x.id}" data-n="10">+۱۰</button><button class="chip" data-act="de" data-i="${x.id}">ویرایش</button></div></div>`}).join("");
+ const gi=(R[`gratitude:${d}`]||{}).items||[],gn=Math.max(2,gi.length+(FD.more===d?1:0));
+ let gt="";for(let i=0;i<gn;i++)gt+=`<textarea rows="1" data-g="${i}" placeholder="شکرگزاری ${FA(i+1)}">${esc(gi[i]||"")}</textarea>`;
+ const ch=chs.map(({c,rs})=>{const st={};rs.forEach(r=>st[r.date]=r.status);const done=rs.filter(r=>r.status==="done").length,miss=rs.filter(r=>r.status==="missed").length;
+  let cells="";for(let i=0;i<40;i++){const dt=J.shift(c.start,i);cells+=`<button class="${st[dt]||""}" data-act="chd" data-c="${c.id}" data-dt="${dt}">${FA(i+1)}</button>`}
+  return `<div class="card"><div class="t2"><b>${esc(c.name)}</b><span class="mute">${done===40?"تکمیل‌شده ✓":"روز چهلم: "+J.fmt(...J.fromIso(J.shift(c.start,39)))}</span></div><div class="mute" style="margin-bottom:8px">شروع ${J.fmt(...J.fromIso(c.start))} · انجام‌شده ${FA(done)} · ازدست‌رفته ${FA(miss)} · باقی‌مانده ${FA(40-done)}</div><div class="cl">${cells}</div></div>`}).join("");
+ const rp=(t,s)=>`<div class="item"><span>${t}</span><span class="mute">امتیاز ${FA(s.p)} · قرآن ${FA(s.q)} صفحه · نماز ${FA(s.n)} · روز کامل ${FA(s.full)} از ${FA(s.days)} روز ثبت‌شده</span></div>`;
+ const DD=DT.map(([k,t1,t2])=>`<div class="card"><div class="t2"><h2 style="margin:0">${t2}</h2><span class="mute">هر مورد ${sig(F.pts[k])}</span></div>${recs.filter(r=>r.type===k).map(r=>`<div class="item" style="align-items:flex-start"><div><b>${esc(r.note)}</b>${r.reason?`<div class="mute">${esc(r.reason)}</div>`:""}</div><div class="chips" style="align-items:center"><span class="mute">${sig(r.points)}</span><button class="chip" data-act="dd" data-k="${k}" data-i="${r.id}">ویرایش</button></div></div>`).join("")}<button class="btn" style="margin-top:8px" data-act="dd" data-k="${k}">+ افزودن ${t1}</button></div>`).join("");
+ $("#fz").innerHTML=`<div class="top"><h1>دین و زندگی</h1><span class="mute">امتیاز روز: <b>${sig(sc)}</b></span></div>
+ <div class="card"><div class="t2"><button class="chip" data-act="day" data-n="1" aria-label="روز بعد">›</button><span class="mute">روز قبل و بعد · نقطه نارنجی تقویم: دارای ثبت، سبز: روز کامل (سه نماز، هدف قرآن، دو شکرگزاری)</span><button class="chip" data-act="day" data-n="-1" aria-label="روز قبل">‹</button></div></div>
+ <h2>نمازهای یومیه</h2>${pr}
+ <div class="card"><h2>قرآن</h2><div class="t2"><b>${FA(qa)} از ${FA(g)} صفحه</b><span class="mute">${q?sig(q.points):""}</span></div><div class="bar" style="--c:var(--green)"><i style="width:${Math.min(100,qa/g*100)}%"></i></div><div class="chips" style="margin-top:10px"><button class="chip" data-act="qp" data-n="-1">−۱</button><button class="chip on" style="--c:#2E9E6B" data-act="qp" data-n="1">+۱</button><button class="chip" data-act="qp" data-n="5">+۵</button><button class="chip" data-act="qg">تغییر هدف از این تاریخ</button></div></div>
+ <div class="card"><h2>ذکر ${J.WD[w]}</h2>${dk}<button class="btn" style="margin-top:10px" data-act="da">افزودن ذکر مستقل</button></div>
+ <div class="card"><h2>شکرگزاری روزانه</h2>${gt}<button class="btn" data-act="ga">افزودن مورد دیگر</button></div>
+ ${DD}<h2>چله‌ها</h2>${ch||'<div class="card"><div class="empty">چله فعالی ندارید.</div></div>'}<button class="btn fill" data-act="cadd">چله جدید (شروع از تاریخ انتخاب‌شده)</button>
+ <div class="card" style="margin-top:14px"><h2>گزارش</h2>${rp("هفت روز منتهی به این تاریخ",sum(wk))}${rp(J.MONTHS[m-1]+" "+FA(y),sum(mo))}</div>
+ <div class="card"><h2>تنظیم امتیازها</h2><p class="mute">تغییر امتیاز فقط روی ثبت‌های بعدی اثر می‌گذارد و سوابق گذشته دست‌نخورده می‌مانند.</p>${[["onTime","اول وقت"],["late","با تأخیر"],["qaza","قضا"],["missed","نخوانده"],["taqibat","با تعقیبات"],["good","کار خوب"],["bad","کار بد"],["slip","لغزش"],["page","هر صفحه قرآن"],["chelleh","هر روز چله"]].map(([k,l])=>`<label class="item"><span>${l}</span><input type="number" style="width:80px;margin:0" data-pt="${k}" value="${F.pts[k]}"></label>`).join("")}</div>`;
+ 
+}catch(e){$("#fz").innerHTML=`<div class="card"><div class="empty">خطا در بارگذاری: ${esc(e.message)}</div></div>`}}
+const fdone=async()=>{await renderFaith();HC&&HC.refresh()};
+$("#t-faith").onclick=async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,D=b.dataset,F=FD.F,d=FD.d;
+ try{
+  if(a==="day"){FD.more=null;setSel(J.shift(d,+D.n))}
+  else if(a==="today"){FD.more=null;setSel(J.iso(...J.today()))}
+  else if(a==="pr"){const id=`prayer:${d}:${D.k}`,old=await one(id,d);
+   if(old&&old.status===D.s)await DB.remove(id);else await put({id,type:"prayer",date:d,status:D.s,points:F.pts[D.s],note:D.k},old)}
+  else if(a==="qp"){const id=`quran:${d}`,old=await one(id,d),n=Math.max(0,(old?old.actual:0)+ +D.n),t=old?old.target:goalFor(d);
+   if(!n){old&&await DB.remove(id)}else await put({id,type:"quran",date:d,target:t,actual:n,points:n*F.pts.page,status:n>=t?"done":"partial"},old)}
+  else if(a==="qg"){const v=+prompt("هدف روزانه قرآن (صفحه) از "+J.fmt(...J.fromIso(d))+" به بعد:",goalFor(d));
+   if(v>0){F.quran=F.quran.filter(x=>x.from!==d).concat({from:d,pages:v}).sort((x,y)=>x.from<y.from?-1:1);await saveF()}}
+  else if(a==="dk"){const x=F.dhikr.find(z=>z.id===D.i),id=`dhikr:${d}:${x.id}`,old=await one(id,d),n=Math.max(0,(old?old.actual:0)+ +D.n),t=old?old.target:x.target;
+   if(!n){old&&await DB.remove(id)}else await put({id,type:"dhikr",date:d,target:t,actual:n,points:Math.min(10,Math.round(5*n/t)),status:n>=t?"done":"partial",note:x.name},old)}
+  else if(a==="de"){const x=F.dhikr.find(z=>z.id===D.i),nm=prompt("نام ذکر (از امروز به بعد):",x.name);if(nm===null)return;const t=+prompt("هدف تعداد:",x.target);if(nm.trim())x.name=nm.trim();if(t>0)x.target=t;await saveF()}
+  else if(a==="da"){const nm=prompt("نام ذکر مستقل:");if(!nm||!nm.trim())return;const t=+prompt("هدف تعداد:",100);F.dhikr.push({id:"d"+Date.now().toString(36),name:nm.trim(),target:t>0?t:100,wd:null});await saveF()}
+  else if(a==="dd"){return deedForm(D.k,D.i)}
+  else if(a==="ga"){FD.more=d}
+  else if(a==="cadd"){const nm=prompt("نام و موضوع چله (مثلاً تلاوت سوره واقعه):");if(!nm||!nm.trim())return;F.chelleh.push({id:"c"+Date.now().toString(36),name:nm.trim(),start:d});await saveF()}
+  else if(a==="chd"){const id=`chelleh:${D.c}:${D.dt}`,old=await one(id,D.dt);
+   if(!old)await put({id,type:"chelleh",date:D.dt,status:"done",points:F.pts.chelleh,note:D.c});
+   else if(old.status==="done")await put({id,type:"chelleh",date:D.dt,status:"missed",points:0,note:D.c},old);
+   else await DB.remove(id)}
+  await fdone()}catch(x){toast("ذخیره نشد: "+x.message)}};
+$("#t-faith").onchange=async e=>{const t=e.target;try{
+ if(t.dataset.pt){FD.F.pts[t.dataset.pt]=+t.value||0;await saveF();toast("امتیاز جدید فقط برای ثبت‌های بعدی اعمال می‌شود")}
+ else if(t.dataset.g!==undefined){const d=FD.d,items=[...document.querySelectorAll("#t-faith [data-g]")].map(x=>x.value.trim()).filter(Boolean),id=`gratitude:${d}`,old=await one(id,d);
+  if(!items.length){old&&await DB.remove(id)}else await put({id,type:"gratitude",date:d,items,note:items.join(" | "),points:items.length>=2?5:items.length*2},old);
+  HC&&HC.refresh();toast("ذخیره شد")}}catch(x){toast("ذخیره نشد: "+x.message)}};
+
+/* ---- شروع ---- */
+/* ============ تب عادت‌ها (مرحله ۹) ============ */
+const HB={H:null,h:null};
+$("#t-habits").innerHTML='<div id="hz"></div>';
+const hAll=async()=>HB.H||(HB.H=(await DB.getSet("habits"))||[]);
+const hPut=()=>DB.putSet("habits",HB.H);
+const hWd=i=>J.wd(...J.fromIso(i)),hToday=()=>J.iso(...J.today()),hId=(h,d)=>`habit:${h}:${d}`;
+const hRec=async(h,a,b)=>{const m={};if(a>b)return m;(await DB.byRange(a,b)).forEach(r=>{if(r.type==="habit"&&r.habit===h.id)m[r.date]=r.status});return m};
+const hParse=s=>{s=String(s).replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c));const m=s.trim().match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);if(!m)return null;const y=+m[1],mo=+m[2],d=+m[3];return mo>=1&&mo<=12&&d>=1&&d<=J.len(y,mo)?J.iso(y,mo,d):null};
+const hFa=i=>{const[y,m,d]=J.fromIso(i);return y+"/"+m+"/"+d};
+async function hStat(h,days){const e=hToday(),a=days?J.shift(e,-days+1):h.start,s=a<h.start?h.start:a,m=await hRec(h,s,e);let sc=0,dn=0,nd=0,rs=0,un=0;
+ for(let i=s;i<=e;i=J.shift(i,1)){const x=m[i];if(x==="rest"){rs++;continue}if(!h.days.includes(hWd(i)))continue;sc++;if(x==="done")dn++;else if(x==="missed")nd++;else un++}
+ return{sc,dn,nd,rs,un,p:dn+nd?Math.round(dn/(dn+nd)*100):null}}
+async function hStreak(h){const e=hToday(),m=await hRec(h,h.start,e);let n=0,b=0,r=0;
+ for(let i=h.start;i<=e;i=J.shift(i,1)){const x=m[i];if(x==="rest"||!h.days.includes(hWd(i)))continue;if(x==="done"){r++;b=Math.max(b,r)}else if(i===e&&!x){}else r=0}
+ let i=e;while(i>=h.start){const x=m[i];if(x==="rest"||!h.days.includes(hWd(i))||(i===e&&!x)){i=J.shift(i,-1);continue}if(x==="done")n++;else break;i=J.shift(i,-1)}
+ return{cur:n,best:b}}
+async function hSet(h,d,k){if(!k){await DB.remove(hId(h.id,d));return}if(d<h.start){h.start=d;await hPut();toast("تاریخ شروع عادت به "+J.fmt(...J.fromIso(d))+" منتقل شد")}
+ await DB.save({id:hId(h.id,d),type:"habit",domain:"habits",date:d,status:k,habit:h.id})}
+async function renderHabits(){try{const H=(await hAll()).filter(h=>h.on!==false),d=SEL;
+ const cards=await Promise.all(H.map(async h=>{const rec=(await hRec(h,d,d))[d],sc=h.days.includes(hWd(d)),[s30,al,st]=await Promise.all([hStat(h,30),hStat(h,0),hStreak(h)]);
+  const b=(k,l,c)=>`<button class="chip ${rec===k?"on":""}" style="--c:${c}" data-act="hs" data-h="${h.id}" data-k="${k}">${l}</button>`;
+  return `<div class="pc hb"><div class="pch"><b>${esc(h.name)}</b><span class="pbadge">${sc?"در برنامه":"خارج از برنامه"}</span></div>
+  <div class="mute" style="margin-top:6px">${h.days.length===7?"هر روز":h.days.map(k=>J.WD[k]).join("، ")} · شروع ${J.fmt(...J.fromIso(h.start))}</div>
+  <div class="hs">${b("done","انجام شد","#2E9E6B")}${b("missed","انجام نشد","#F0923B")}${b("rest","استراحت","#8A6FD1")}</div>
+  <div class="mute" style="margin-top:8px">استمرار ${FA(st.cur)} · بهترین ${FA(st.best)} · پایبندی ۳۰ روز ${s30.p==null?"—":FA(s30.p)+"٪"} · کل: ${FA(al.dn)} انجام از ${FA(al.dn+al.nd)} روز ثبت‌شده${al.un?` · ${FA(al.un)} روز ثبت‌نشده`:""}</div>
+  <div class="hs"><button class="btn" data-act="hh" data-h="${h.id}">تاریخچه</button><button class="btn" data-act="he" data-h="${h.id}">ویرایش</button></div></div>`}));
+ $("#hz").innerHTML=`<div class="top"><h1>عادت‌ها</h1><span class="mute">${J.fmt(...J.fromIso(d))}</span></div>${cards.join("")||'<div class="card"><div class="empty">هنوز عادتی ثبت نشده است.</div></div>'}<button class="btn fill" data-act="hn">+ عادت جدید</button>`
+}catch(e){$("#hz").innerHTML=`<div class="card"><div class="empty">خطا در بارگذاری: ${esc(e.message)}</div></div>`}}
+const hClose=()=>{$("#sheet").classList.remove("on");renderHabits()};
+function hForm(h){const x=h||{name:"",days:[0,1,2,3,4,5,6],start:SEL};
+ $("#sheetBody").innerHTML=`<h2>${h?"ویرایش عادت":"عادت جدید"}</h2><input class="hin" id="hn" placeholder="نام عادت" value="${esc(x.name)}"><div class="mute">روزهای برنامه</div><div class="chips" id="hd" style="margin:6px 0 10px">${J.WD.map((w,k)=>`<button class="chip ${x.days.includes(k)?"on":""}" data-k="${k}">${w}</button>`).join("")}</div><div class="mute">تاریخ شروع واقعی (می‌تواند در گذشته باشد) — مثل ۱۴۰۵/۰۸/۰۱</div><input class="hin" id="hsd" dir="ltr" value="${hFa(x.start)}">
+ <div class="hs"><button class="btn fill" data-s="ok">ذخیره</button>${h?'<button class="btn" data-s="off">غیرفعال‌سازی</button><button class="btn" data-s="del">حذف همراه با سوابق</button>':""}<button class="btn" data-s="no">بستن</button></div>`;
+ $("#sheet").classList.add("on");
+ $("#sheetBody").onclick=async e=>{const c=e.target.closest("button");if(!c)return;
+  if(c.parentElement.id==="hd"){c.classList.toggle("on");return}
+  const s=c.dataset.s;if(!s)return;
+  if(s==="no")return hClose();
+  if(s==="ok"){const name=$("#hn").value.trim(),days=[...document.querySelectorAll("#hd .on")].map(b=>+b.dataset.k),st=hParse($("#hsd").value);
+   if(!name)return toast("نام عادت را وارد کنید");if(!days.length)return toast("حداقل یک روز را انتخاب کنید");if(!st)return toast("تاریخ شروع نامعتبر است");
+   if(h)Object.assign(h,{name,days,start:st});else HB.H.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,days,start:st,created:hToday(),on:true});
+   await hPut();return hClose()}
+  if(s==="off"){h.on=false;await hPut();toast("عادت غیرفعال شد؛ سوابق حفظ می‌شود");return hClose()}
+  if(s==="del"){const n=(await DB.byRange("0000-01-01","9999-12-31")).filter(r=>r.habit===h.id);
+   if(!confirm(`این عادت و ${n.length} سابقهٔ آن برای همیشه حذف شود؟`))return;
+   for(const r of n)await DB.remove(r.id);HB.H=HB.H.filter(z=>z!==h);await hPut();return hClose()}}}
+async function hHist(){const c=HB.h,h=c.h,n=J.len(c.y,c.m),off=J.wd(c.y,c.m,1),m=await hRec(h,J.iso(c.y,c.m,1),J.iso(c.y,c.m,n)),t=hToday();
+ let g="<span></span>".repeat(off);for(let k=1;k<=n;k++){const i=J.iso(c.y,c.m,k);g+=`<button class="${m[i]||""} ${i<h.start||i>t?"out":""}" data-d="${i}">${FA(k)}</button>`}
+ $("#sheetBody").innerHTML=`<h2>تاریخچهٔ «${esc(h.name)}»</h2><div class="t2"><button class="chip" data-n="1">›</button><b>${J.MONTHS[c.m-1]} ${FA(c.y)}</b><button class="chip" data-n="-1">‹</button></div><div class="hhg">${J.WD.map(w=>`<span class="mute">${w.slice(0,1)}</span>`).join("")}${g}</div>
+ <div class="mute" style="margin:8px 0">با هر لمس: انجام شد ← انجام نشد ← استراحت ← ثبت‌نشده. سبز: انجام، نارنجی: انجام‌نشده، بنفش: استراحت، خالی: ثبت‌نشده.</div>
+ <div class="hs"><button class="btn" data-b="done">ثبت‌نشده‌های برنامه‌ای این ماه: انجام شد</button><button class="btn" data-b="missed">ثبت‌نشده‌های برنامه‌ای این ماه: انجام نشد</button><button class="btn" data-s="no">بستن</button></div>`;
+ $("#sheet").classList.add("on");
+ $("#sheetBody").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.s==="no")return hClose();
+  if(b.dataset.n){c.m+=+b.dataset.n;if(c.m>12){c.m=1;c.y++}if(c.m<1){c.m=12;c.y--}return hHist()}
+  if(b.dataset.d){const i=b.dataset.d;if(i>t)return toast("روز آینده را نمی‌توان ثبت کرد");const cy={undefined:"done",done:"missed",missed:"rest",rest:null};await hSet(h,i,cy[m[i]]);return hHist()}
+  if(b.dataset.b){const L=[];for(let k=1;k<=n;k++){const i=J.iso(c.y,c.m,k);if(i<h.start||i>t||m[i]||!h.days.includes(hWd(i)))continue;L.push(i)}
+   if(!L.length)return toast("روز ثبت‌نشدهٔ برنامه‌ای در این ماه نیست");
+   if(!confirm(`${L.length} روز ثبت‌نشده به‌عنوان «${b.dataset.b==="done"?"انجام شد":"انجام نشد"}» ثبت شود؟`))return;
+   for(const i of L)await hSet(h,i,b.dataset.b);toast(L.length+" روز ثبت شد");return hHist()}}}
+$("#hz").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.act,h=(HB.H||[]).find(x=>x.id===b.dataset.h);
+ if(a==="hn"){await hAll();return hForm(null)}
+ if(a==="he")return hForm(h);
+ if(a==="hh"){const[y,m]=J.fromIso(SEL);HB.h={h,y,m};return hHist()}
+ if(a==="hs"){const cur=(await hRec(h,SEL,SEL))[SEL];await hSet(h,SEL,cur===b.dataset.k?null:b.dataset.k);renderHabits()}};
+
+/* ============ نسخه ۲٫۰: امتیاز، نقشه گرمایی، روند، کارهای خوب و بد، تب شکرگزاری ============ */
+const DT=[["good","کار خوب","کارهای خوب"],["bad","کار بد","کارهای بد"],["slip","لغزش","لغزش‌ها"]];
+async function loadF(){const s=await DB.getSet("faith"),d=defF();FD.F=s||d;FD.F.pts=Object.assign({},d.pts,FD.F.pts)}
+async function deedForm(k,id){const d=FD.d,F=FD.F,old=id?await one(id,d):null,t=DT.find(x=>x[0]===k);
+ $("#sheetBody").innerHTML=`<h2>${old?"ویرایش":"افزودن"} ${t[1]}</h2><div class="mute">نام کار</div><input class="hin" id="dn" value="${esc(old?old.note:"")}"><div class="mute">دلیل انجام (چرا؟)</div><textarea id="dr" rows="3">${esc(old?old.reason||"":"")}</textarea><div class="hs"><button class="btn fill" data-s="ok">ذخیره (${sig(old?old.points:F.pts[k])})</button>${old?'<button class="btn warn" data-s="del">حذف</button>':""}<button class="btn" data-s="no">بستن</button></div>`;
+ $("#sheet").classList.add("on");
+ $("#sheetBody").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const s=b.dataset.s;if(!s)return;
+  try{if(s==="ok"){const name=$("#dn").value.trim();if(!name)return toast("نام کار را بنویسید");
+    await put({id:old?old.id:`${k}:${d}:${Date.now().toString(36)}`,type:k,date:d,note:name,reason:$("#dr").value.trim(),points:old?old.points:F.pts[k],status:"done"},old)}
+   else if(s==="del"){if(!confirm("این مورد حذف شود؟"))return;await DB.remove(old.id)}
+   $("#sheet").classList.remove("on");await fdone()}catch(x){toast("ذخیره نشد: "+x.message)}}}
+
+/* ---- محاسبه امتیاز، پتانسیل و نمودارها ---- */
+const potOf=(F,d)=>{const w=J.wd(...J.fromIso(d));let p=3*F.pts.onTime+goalFor(d)*F.pts.page+5+5*F.dhikr.filter(x=>x.wd===w||x.wd===null).length;
+ F.chelleh.forEach(c=>{if(d>=c.start&&d<=J.shift(c.start,39))p+=F.pts.chelleh});return p};
+async function scoreSeries(){if(!FD.F)await loadF();const F=FD.F,t=J.iso(...J.today()),rs=(await DB.byRange("0000-01-01",t)).filter(r=>FT.includes(r.type));
+ if(!rs.length)return null;const first=rs.reduce((a,r)=>r.date<a?r.date:a,rs[0].date),by={};
+ rs.forEach(r=>{const o=by[r.date]=by[r.date]||{net:0,neg:0,good:0,n:0},p=r.points||0;o.net+=p;if(p<0)o.neg+=p;if(r.type==="good")o.good+=p;o.n++});
+ const days=[];for(let d=first;d<=t;d=J.shift(d,1)){const o=by[d]||{net:0,neg:0,good:0,n:0};days.push({d,net:o.net,neg:o.neg,good:o.good,n:o.n,pot:potOf(F,d)})}
+ return days}
+const HM={range:60,hide:{}};
+const SDEF=[["net","خالص تجمیعی","#2E9E6B"],["pot","پتانسیل تجمیعی","#3B82C4"],["err","خطاها و لغزش‌ها","#B94040"],["good","کارهای خوب","#E8A21F"]];
+function chartOf(days,N,hide){const w=N?days.slice(-N):days;if(w.length<2)return null;
+ let a=0,b=0,c=0,g=0;const S={net:[],pot:[],err:[],good:[]};
+ w.forEach(x=>{a+=x.net;b+=x.pot;c+=x.neg;g+=x.good;S.net.push(a);S.pot.push(b);S.err.push(c);S.good.push(g)});
+ const vis=SDEF.filter(([k])=>!hide[k]);let lo=0,hi=0;vis.forEach(([k])=>S[k].forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)}));if(hi===lo)hi=lo+1;
+ const W=340,H=190,L=8,R=296,T=10,B=26,n=w.length,X=i=>R-(R-L)*i/(n-1),Y=v=>T+(H-T-B)*(hi-v)/(hi-lo),f=v=>v.toFixed(1);
+ let g2="";for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v);g2+=`<line x1="${L}" x2="${R}" y1="${f(y)}" y2="${f(y)}" stroke="var(--line)" stroke-width="1"/><text x="${W-2}" y="${f(y+3)}" text-anchor="end">${FA(Math.round(v))}</text>`}
+ if(lo<0)g2+=`<line x1="${L}" x2="${R}" y1="${f(Y(0))}" y2="${f(Y(0))}" stroke="var(--mute)" stroke-dasharray="4 3"/>`;
+ const lines=vis.map(([k,,col])=>`<path d="${S[k].map((v,i)=>(i?"L":"M")+f(X(i))+" "+f(Y(v))).join("")}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
+ const lb=d=>{const[,m,dd]=J.fromIso(d);return FA(dd)+" "+J.MONTHS[m-1]};
+ const svg=`<svg class="chs" viewBox="0 0 ${W} ${H}" role="img" aria-label="نمودار روند امتیاز تجمیعی"><g style="fill:var(--mute);font-size:10px">${g2}<text x="${R}" y="${H-8}" text-anchor="end">${lb(w[0].d)}</text><text x="${L}" y="${H-8}" text-anchor="start">${lb(w[n-1].d)}</text></g>${lines}</svg>`;
+ return{svg,tot:{net:a,pot:b,err:c,good:g},n}}
+async function homeInsights(){const el=$("#hm");if(!el)return;try{
+ const days=await scoreSeries(),t=J.iso(...J.today());
+ if(!days){el.innerHTML='<div class="card"><h2>نقشه گرمایی و روند امتیاز</h2><div class="empty">با ثبت نماز، قرآن، ذکر و کارهای خوب و بد در تب «دین و زندگی»، اینجا نمودارها ساخته می‌شود.</div></div>';return}
+ const map={};days.forEach(x=>map[x.d]=x);
+ const draw=()=>{const st=J.shift(t,-59),off=J.wd(...J.fromIso(st));let c="<span></span>".repeat(off);
+  for(let i=0;i<60;i++){const d=J.shift(st,i),x=map[d],[,m,dd]=J.fromIso(d);let cls="hm0";
+   if(x&&x.n){const r=x.pot?x.net/x.pot:0;cls=x.net<0?"hmn":r<.25?"hm1":r<.5?"hm2":r<.75?"hm3":"hm4"}
+   c+=`<button class="hc ${cls}${d===SEL?" sel":""}" data-hd="${d}" aria-label="${J.fmt(...J.fromIso(d))}">${FA(dd)}${dd===1?`<small>${J.MONTHS[m-1]}</small>`:""}</button>`}
+  const ch=chartOf(days,HM.range,HM.hide),tt=ch&&ch.tot;
+  el.innerHTML=`<div class="card"><h2>تقویم گرمایی ۶۰ روز اخیر</h2><div class="hm" style="margin-bottom:4px">${J.WD.map(w=>`<span class="mute" style="text-align:center">${w.slice(0,1)}</span>`).join("")}</div><div class="hm">${c}</div>
+   <div class="mute" style="margin-top:10px"><span class="hsw" style="background:var(--line)"></span> بدون ثبت · <span class="hsw" style="background:rgba(185,64,64,.6)"></span> منفی · <span class="hsw" style="background:rgba(46,158,107,.28)"></span> <span class="hsw" style="background:rgba(46,158,107,.5)"></span> <span class="hsw" style="background:rgba(46,158,107,.78)"></span> <span class="hsw" style="background:#23805A"></span> نسبت امتیاز خالص به پتانسیل روز</div></div>
+   <div class="card"><h2>روند امتیاز تجمیعی</h2><div class="chips" style="margin-bottom:8px">${[[30,"۳۰ روز"],[60,"۶۰ روز"],[90,"۹۰ روز"],[0,"همه"]].map(([v,l])=>`<button class="chip ${HM.range===v?"on":""}" data-rg="${v}">${l}</button>`).join("")}</div>
+   <div class="chips" style="margin-bottom:8px">${SDEF.map(([k,l,col])=>`<button class="chip ${HM.hide[k]?"":"on"}" style="--c:${col}" data-sr="${k}">${l}</button>`).join("")}</div>
+   ${ch?ch.svg+`<div class="mute" style="margin-top:8px">خالص ${sig(tt.net)} · پتانسیل ${FA(tt.pot)} · تحقق ${tt.pot?FA(Math.round(tt.net/tt.pot*100)):"—"}٪ · خطاها و لغزش‌ها ${sig(tt.err)} · کارهای خوب ${sig(tt.good)}<br>پتانسیل = امتیاز روزی که همه‌ی برنامه‌ها (سه نماز اول‌وقت، هدف قرآن، ذکرها، شکرگزاری، چله) کامل انجام شود، با تنظیمات فعلی.</div>`:'<div class="empty">برای رسم نمودار حداقل دو روز داده لازم است.</div>'}</div>`};
+ draw();
+ el.onclick=e=>{const b=e.target.closest("button");if(!b)return;const D=b.dataset;
+  if(D.hd){const x=map[D.hd];setSel(D.hd);renderHome();toast(J.fmt(...J.fromIso(D.hd))+(x&&x.n?`: امتیاز خالص ${sig(x.net)} از پتانسیل ${FA(x.pot)}`:": بدون ثبت"));return}
+  if(D.rg!==undefined){HM.range=+D.rg;draw()}
+  if(D.sr){HM.hide[D.sr]=!HM.hide[D.sr];draw()}}
+}catch(e){el.innerHTML=`<div class="card"><div class="empty">نمودارها بارگذاری نشد: ${esc(e.message)}</div></div>`}}
+
+/* ============ تب شکرگزاری ============ */
+const TOP=[["allah","الله"],["islam","اسلام"],["prophets","پیامبران"],["shia","تشیع"],["imam","امام زمان"],["care","مراقبت الله"],["health","سلامتی"],["family","خانواده"],["life","فرصت زندگی"],["work","کار و درآمد"],["rizq","رزق و روزی"],["soul","روح و آگاهی"],["safety","امنیت"],["feel","احساسات"],["social","روابط اجتماعی"],["nature","طبیعت"]];
+const SUG0={allah:["توحید و یکتاپرستی","وجود مبارک الله متعال","صفت غفاریت و آمرزش بودن"],
+ islam:["نعمت دین اسلام","قرآن کریم و هدایت آن","نماز و ارتباط با خدا"],
+ prophets:["ارسال پیامبران و هدایت بشر","پیامبر اکرم (ص) و رحمت ایشان","سیره و اخلاق پیامبران"],
+ shia:["نعمت ولایت اهل‌بیت (ع)","نعمت شیعه بودن","دعاها و زیارت‌های اهل‌بیت (ع)"],
+ imam:["وجود مبارک امام زمان (عج)","امید به آینده روشن و ظهور","نعمت انتظار و آمادگی"],
+ care:["حفظ و نگهداری الهی در خطرات","ستاریت و پوشاندن عیب‌ها","فرصت توبه و بازگشت"],
+ health:["سلامت جسم","سلامت حواس (بینایی و شنوایی)","توانایی راه رفتن و حرکت"],
+ family:["پدر و مادر","خواهر و برادر و خویشان","محبت و آرامش خانه"],
+ life:["فرصت نفس کشیدن و زنده بودن","فرصت امروز برای رشد و جبران","نعمت عقل و اختیار"],
+ work:["توانایی کار کردن","درآمد حلال","فرصت‌های شغلی و همکاران خوب"],
+ rizq:["غذا و آب","سرپناه و لباس","برکت در روزی"],
+ soul:["نور ایمان و آگاهی","بصیرت و فهم","توفیق یادگیری"],
+ safety:["امنیت جان و مال","آرامش محل زندگی","محافظت از حوادث"],
+ feel:["آرامش دل","توانایی دوست داشتن","امید و شادی"],
+ social:["دوستان خوب","خوبی‌های دیگران در حق من","کمک‌ها و حمایت اطرافیان"],
+ nature:["آب و باران","خورشید و هوا","زمین، گیاهان و جانوران"]};
+const TH={S:null,tab:"check",open:null,item:null,hy:0,hm:0,hday:null};
+const thSave=()=>DB.putSet("thanks",TH.S);
+async function loadT(){if(TH.S)return;let s=await DB.getSet("thanks");
+ if(!s){s={sug:{}};TOP.forEach(([k])=>s.sug[k]=(SUG0[k]||[]).map((t,i)=>({id:"s"+k+i,t})));TH.S=s;await thSave()}else TH.S=s}
+$("#t-thanks").innerHTML='<div id="thz"></div>';
+async function renderThanks(){try{await loadT();
+ const done=(await DB.all("records")).filter(r=>r.type==="thanks").sort((a,b)=>b.date.localeCompare(a.date)||b.updatedAt.localeCompare(a.updatedAt));
+ const chk=TH.tab==="check",nd=done.filter(r=>r.date===SEL).length;
+ const rows=TOP.map(([k,n])=>{const L=chk?done.filter(r=>r.topic===k):(TH.S.sug[k]||[]),o=TH.open===k;let body="";
+  if(o){if(chk)body=L.length?L.map(r=>`<div class="item" style="align-items:flex-start"><div><b>${esc(r.note)}</b><div class="mute">${J.fmt(...J.fromIso(r.date))}</div></div><div class="chips"><button class="chip" data-th="de" data-i="${r.id}">ویرایش</button><button class="chip" data-th="dd" data-i="${r.id}">حذف</button></div></div>`).join(""):'<div class="empty">هنوز شکرگزاری‌ای در این موضوع ثبت نشده است.</div>';
+   else body=(L.length?L.map(s=>`<div style="border-bottom:1px solid var(--line)"><button class="thit" data-th="it" data-i="${s.id}"><span>${esc(s.t)}</span><span class="mute">${TH.item===s.id?"▴":"▾"}</span></button>${TH.item===s.id?`<div class="chips" style="padding:0 0 10px"><button class="chip on" data-th="mv" data-k="${k}" data-i="${s.id}">انتقال</button><button class="chip" data-th="se" data-k="${k}" data-i="${s.id}">ویرایش</button><button class="chip" data-th="sd" data-k="${k}" data-i="${s.id}">حذف</button></div>`:""}</div>`).join(""):'<div class="empty">پیشنهادی برای این موضوع نیست.</div>')+`<button class="btn" style="margin-top:10px" data-th="sa" data-k="${k}">+ افزودن پیشنهاد</button>`}
+  return `<div class="thtop"><button class="thh" data-th="tp" data-k="${k}"><b>${n}</b><span class="mute">${FA(L.length)} ${chk?"شکرگزاری":"پیشنهاد"} ${o?"▴":"▾"}</span></button>${o?`<div class="thb">${body}</div>`:""}</div>`}).join("");
+ $("#thz").innerHTML=`<div class="top"><h1>شکرگزاری</h1><span class="mute">${J.fmt(...J.fromIso(SEL))}: ${FA(nd)} مورد</span></div>
+ <div class="chips" style="margin-bottom:8px">${[["check","چک‌لیست"],["sug","پیشنهادات"],["hist","تاریخچه"],["rand","رندوم"]].map(([v,l])=>`<button class="chip ${TH.tab===v?"on":""}" data-th="tab" data-v="${v}">${l}</button>`).join("")}</div>
+ <p class="mute" style="margin:0 0 12px">${TH.tab!=="check"&&TH.tab!=="sug"?"":chk?"موضوعات اصلی شکرگزاری؛ هر موضوع را باز کنید تا شکرگزاری‌های انجام‌شده را ببینید.":"روی هر مورد بزنید و «انتقال» را انتخاب کنید تا به‌عنوان شکرگزاری انجام‌شده در چک‌لیست ثبت شود."}</p>${TH.tab==="hist"?histHTML(done):TH.tab==="rand"?await randHTML():rows}`
+}catch(e){$("#thz").innerHTML=`<div class="card"><div class="empty">خطا در بارگذاری: ${esc(e.message)}</div></div>`}}
+/* انتخاب‌گر تاریخ: شمسی/میلادی */
+const TP={m:"j",y:0,mo:0,v:"",open:false},pz=n=>String(n).padStart(2,"0");
+function dpSet(m){TP.m=m;if(m==="j"){[TP.y,TP.mo]=J.fromIso(TP.v)}else{const g=TP.v.split("-").map(Number);TP.y=g[0];TP.mo=g[1]}}
+function dpDraw(){const el=$("#dpc"),b=$("#dpb");if(!el)return;const g=TP.v.split("-").map(Number);
+ b.textContent=J.fmt(...J.fromIso(TP.v))+" · "+g[2]+" "+GM[g[1]-1]+" "+g[0];
+ if(!TP.open){el.innerHTML="";return}
+ const j=TP.m==="j";let n,off,title,c="";
+ if(j){n=J.len(TP.y,TP.mo);off=J.wd(TP.y,TP.mo,1);title=J.MONTHS[TP.mo-1]+" "+FA(TP.y)}
+ else{n=new Date(Date.UTC(TP.y,TP.mo,0)).getUTCDate();off=(new Date(Date.UTC(TP.y,TP.mo-1,1)).getUTCDay()+1)%7;title=GM[TP.mo-1]+" "+TP.y}
+ c="<span></span>".repeat(off);
+ for(let d=1;d<=n;d++){const iso=j?J.iso(TP.y,TP.mo,d):TP.y+"-"+pz(TP.mo)+"-"+pz(d);c+=`<button class="${iso===TP.v?"done":""}" data-dp="${iso}">${j?FA(d):d}</button>`}
+ el.innerHTML=`<div class="chips" style="margin:8px 0"><button class="chip ${j?"on":""}" data-dpm="j">شمسی</button><button class="chip ${j?"":"on"}" data-dpm="g">میلادی</button></div><div class="t2"><button class="chip" data-dpn="1">›</button><b>${title}</b><button class="chip" data-dpn="-1">‹</button></div><div class="hhg">${J.WD.map(w=>`<span class="mute">${w.slice(0,1)}</span>`).join("")}${c}</div>`}
+function thClose(){$("#sheet").classList.remove("on");renderThanks();HC&&HC.refresh()}
+function thSheet(kind,x){const S=TH.S,isDone=kind==="mv"||kind==="de";let rec=null,sug=null;
+ if(kind==="de")rec=x.rec;if(kind==="mv"||kind==="se")sug=(S.sug[x.k]||[]).find(s=>s.id===x.i);
+ const txt=kind==="de"?rec.note:sug?sug.t:"",topic=kind==="de"?rec.topic:x.k;
+ TP.v=kind==="de"?rec.date:SEL;TP.open=false;dpSet("j");
+ const title={mv:"انتقال به چک‌لیست",de:"ویرایش شکرگزاری",se:"ویرایش پیشنهاد",sa:"افزودن پیشنهاد"}[kind];
+ $("#sheetBody").innerHTML=`<h2>${title}</h2><div class="mute">متن شکرگزاری</div><textarea id="tt" rows="2">${esc(txt)}</textarea>${isDone?`<div class="mute">به کدام موضوع از چک‌لیست منتقل شود؟</div><select id="ts">${TOP.map(([k,n])=>`<option value="${k}"${k===topic?" selected":""}>${n}</option>`).join("")}</select><div class="mute">تاریخ شکرگزاری</div><button class="btn" id="dpb" data-dpt="1" style="width:100%"></button><div id="dpc"></div>`:""}<div class="hs" style="margin-top:12px"><button class="btn fill" data-s="ok">${kind==="mv"?"تأیید و انتقال":"ذخیره"}</button><button class="btn" data-s="no">بستن</button></div>`;
+ $("#sheet").classList.add("on");if(isDone)dpDraw();
+ $("#sheetBody").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const D=b.dataset;
+  if(D.dpt){TP.open=!TP.open;return dpDraw()}
+  if(D.dpm){dpSet(D.dpm);return dpDraw()}
+  if(D.dpn){TP.mo+=+D.dpn;if(TP.mo>12){TP.mo=1;TP.y++}if(TP.mo<1){TP.mo=12;TP.y--}try{if(TP.m==="j")J.len(TP.y,TP.mo)}catch(z){return toast(z.message)}return dpDraw()}
+  if(D.dp){TP.v=D.dp;TP.open=false;return dpDraw()}
+  if(D.s==="no")return thClose();
+  if(D.s!=="ok")return;
+  const t=$("#tt").value.trim();if(!t)return toast("متن خالی است");
+  try{if(kind==="sa"){(S.sug[x.k]=S.sug[x.k]||[]).push({id:"s"+Date.now().toString(36),t});await thSave()}
+   else if(kind==="se"){sug.t=t;await thSave()}
+   else{const tp=$("#ts").value,date=TP.v;
+    if(kind==="mv"){await DB.save({id:"thx:"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:"thanks",domain:"thanks",date,topic:tp,note:t});
+     S.sug[x.k]=S.sug[x.k].filter(s=>s!==sug);await thSave();if(TH.tab==="sug"){TH.tab="check";TH.open=tp}TH.item=null;toast("به چک‌لیست منتقل شد")}
+    else{await DB.save(Object.assign({},rec,{date,topic:tp,note:t}));TH.open=tp}}
+   thClose()}catch(z){toast("ذخیره نشد: "+z.message)}}}
+/* ---- نسخه ۲٫۲: تاریخچه و رندوم ---- */
+const tn=k=>(TOP.find(x=>x[0]===k)||[,"—"])[1];
+const allSug=S=>{const a=[];TOP.forEach(([k])=>(S.sug[k]||[]).forEach(s=>a.push({k,i:s.id})));return a};
+const rndOf=a=>a[Math.floor(Math.random()*a.length)];
+function pickOne(S,avoid,other){const a=allSug(S).filter(x=>!avoid.some(v=>v&&v.i===x.i)),b=other?a.filter(x=>x.k!==other.k):a;return rndOf(b.length?b:a)}
+function pickPair(S){const f=pickOne(S,[]);if(!f)return[];const g=pickOne(S,[f],f);return g?[f,g]:[f]}
+async function randHTML(){const S=TH.S;S.rand=S.rand||{};
+ const ok=e=>e&&(S.sug[e.k]||[]).some(s=>s.id===e.i);let cur=(S.rand[SEL]||[]).filter(ok);
+ while(cur.length<2){const p=pickOne(S,cur,cur[0]);if(!p)break;cur.push(p)}
+ if(JSON.stringify(cur)!==JSON.stringify(S.rand[SEL])){S.rand[SEL]=cur;await thSave()}
+ const nm=e=>S.sug[e.k].find(z=>z.id===e.i).t;
+ if(!cur.length)return '<div class="card"><div class="empty">پیشنهادی برای قرعه‌کشی نیست. ابتدا از بخش «پیشنهادات» چند مورد اضافه کنید.</div></div>';
+ return `<div class="card"><h2>پیشنهاد برای ${J.fmt(...J.fromIso(SEL))}</h2><div style="font-size:16px;font-weight:600;margin-bottom:8px">${cur.map(e=>esc(nm(e))).join(" + ")}</div>${cur.map((e,n)=>`<div class="item" style="align-items:center"><div><span class="mute">${tn(e.k)}</span><div>${esc(nm(e))}</div></div><div class="chips"><button class="chip" data-th="rs" data-n="${n}">تغییر</button><button class="chip on" data-th="mv" data-k="${e.k}" data-i="${e.i}">انتقال</button></div></div>`).join("")}<button class="btn fill" style="margin-top:12px" data-th="rr">بر زدن</button><p class="mute">«تغییر» فقط همان مورد را عوض می‌کند و «بر زدن» دو پیشنهاد تازه می‌دهد. پیشنهاد هر روز ذخیره می‌ماند. «انتقال» آن را با تاریخ همین روز به چک‌لیست می‌برد.</p></div>`}
+function histHTML(done){const S=TH.S,g=S.goal||3;if(!TH.hy)[TH.hy,TH.hm]=J.fromIso(SEL);
+ const y=TH.hy,m=TH.hm,n=J.len(y,m),off=J.wd(y,m,1),t=J.iso(...J.today()),by={};
+ done.forEach(r=>(by[r.date]=by[r.date]||[]).push(r));const first=done.length?done[done.length-1].date:null;
+ let c="<span></span>".repeat(off),G=0,Y=0,Rd=0,tot=0,list="";
+ for(let d=1;d<=n;d++){const iso=J.iso(y,m,d),k=(by[iso]||[]).length;tot+=k;let cls="hm0";
+  if(first&&iso>=first&&iso<=t){if(k>=g){cls="hsg";G++}else if(k>0){cls="hsy";Y++}else{cls="hsr";Rd++}}
+  c+=`<button class="hc ${cls}${TH.hday===iso?" sel":""}" data-th="hd" data-d="${iso}">${FA(d)}</button>`}
+ for(let d=n;d>=1;d--){const iso=J.iso(y,m,d),L=by[iso];if(!L||(TH.hday&&TH.hday!==iso))continue;
+  list+=`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${J.fmt(y,m,d)}</b>${L.slice().sort((a,b)=>a.createdAt.localeCompare(b.createdAt)).map(r=>`<div>${tn(r.topic)}: ${esc(r.note)}</div>`).join("")}</div>`}
+ return `<div class="card"><div class="t2"><button class="chip" data-th="hn" data-v="1">›</button><b>${J.MONTHS[m-1]} ${FA(y)}</b><button class="chip" data-th="hn" data-v="-1">‹</button></div>
+ <div class="hm" style="margin-bottom:4px">${J.WD.map(w=>`<span class="mute" style="text-align:center">${w.slice(0,1)}</span>`).join("")}</div><div class="hm">${c}</div>
+ <div class="mute" style="margin-top:10px"><span class="hsw" style="background:#23805A"></span> هدف روز کامل · <span class="hsw" style="background:#E8B83A"></span> ناقص · <span class="hsw" style="background:#C9504A"></span> بدون شکرگزاری · <span class="hsw" style="background:var(--line)"></span> خارج از بازه</div>
+ <div class="mute" style="margin-top:6px">این ماه: ${FA(G)} روز سبز · ${FA(Y)} زرد · ${FA(Rd)} قرمز · مجموع ${FA(tot)} شکرگزاری</div>
+ <label class="item" style="margin-top:8px"><span>هدف روزانه (حداقل شکرگزاری برای روز سبز)</span><input type="number" min="1" data-thg value="${g}" style="width:80px;margin:0"></label></div>
+ <div class="card"><h2>${TH.hday?"شکرگزاری‌های "+J.fmt(...J.fromIso(TH.hday)):"شکرگزاری‌های این ماه"}</h2>${list||'<div class="empty">شکرگزاری‌ای ثبت نشده است.</div>'}</div>`}
+$("#t-thanks").onchange=async e=>{const t=e.target;if(t.dataset.thg===undefined)return;try{TH.S.goal=Math.max(1,Math.round(+t.value||3));await thSave();renderThanks()}catch(x){toast("ذخیره نشد")}};
+$("#t-thanks").onclick=async e=>{const b=e.target.closest("[data-th]");if(!b)return;const a=b.dataset.th,D=b.dataset;
+ try{
+  if(a==="tab"){TH.tab=D.v;TH.open=null;TH.item=null;TH.hday=null;if(D.v==="hist")[TH.hy,TH.hm]=J.fromIso(SEL)}
+  else if(a==="hn"){let y=TH.hy,m=TH.hm+ +D.v;if(m>12){m=1;y++}if(m<1){m=12;y--}J.len(y,m);TH.hy=y;TH.hm=m;TH.hday=null}
+  else if(a==="hd"){TH.hday=TH.hday===D.d?null:D.d}
+  else if(a==="rr"){TH.S.rand=TH.S.rand||{};TH.S.rand[SEL]=pickPair(TH.S);await thSave()}
+  else if(a==="rs"){const cur=(TH.S.rand||{})[SEL]||[],n=+D.n,p=pickOne(TH.S,cur,cur[1-n]);if(!p)return toast("پیشنهاد دیگری برای جایگزینی نیست");cur[n]=p;TH.S.rand[SEL]=cur;await thSave()}
+  else if(a==="tp"){TH.open=TH.open===D.k?null:D.k;TH.item=null}
+  else if(a==="it"){TH.item=TH.item===D.i?null:D.i}
+  else if(a==="sa")return thSheet("sa",{k:D.k});
+  else if(a==="mv"||a==="se")return thSheet(a,{k:D.k,i:D.i});
+  else if(a==="sd"){if(!confirm("این پیشنهاد حذف شود؟"))return;TH.S.sug[D.k]=TH.S.sug[D.k].filter(s=>s.id!==D.i);await thSave();TH.item=null}
+  else if(a==="de"){const rec=(await DB.all("records")).find(r=>r.id===D.i);if(!rec)return;return thSheet("de",{rec})}
+  else if(a==="dd"){if(!confirm("این شکرگزاری حذف شود؟"))return;await DB.remove(D.i);HC&&HC.refresh()}
+  await renderThanks()}catch(x){toast("انجام نشد: "+x.message)}};
+
+
+/* ============ نسخه ۲٫۵: تکمیل همه‌ی تب‌ها ============ */
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pct=(a,b)=>b?Math.round(a/b*100):null;
+const gPct=g=>Math.max(0,Math.min(100,Math.round((g.cur-g.start)/((g.target-g.start)||1)*100)));
+const HT=["بر اساس عادت‌های برنامه‌ای امروز","کارهای انجام‌شده از کل کارهای امروز","میانگین پیشرفت اهداف فعال","بر اساس نماز، قرآن و شکرگزاری","کارهای آموزشی امروز","کارهای شغلی امروز","دقیقه‌ی تفریح سالم امروز نسبت به هدف","میانگین بخش‌های دارای داده"];
+async function homeVals(rs,sp){const tk=rs.filter(r=>r.type==="task"),tp=d=>{const a=tk.filter(r=>r.domain===d);return pct(a.filter(r=>r.status==="done").length,a.length)};
+ const w=J.wd(...J.fromIso(SEL)),H=(await hAll()).filter(h=>h.on!==false&&h.days.includes(w)&&h.start<=SEL);
+ const hv=pct(rs.filter(r=>r.type==="habit"&&H.some(h=>h.id===r.habit)&&r.status==="done").length,H.length);
+ const G=((await DB.getSet("goals"))||[]).filter(g=>g.st==="active"),gv=G.length?Math.round(G.reduce((a,g)=>a+gPct(g),0)/G.length):null;
+ const v=[hv,pct(tk.filter(r=>r.status==="done").length,tk.length),gv,sp,tp("edu"),tp("work"),await lifeVal(rs)],a=[v[0],v[1],v[3],v[4],v[5],v[6]].filter(x=>x!==null);
+ v.push(a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null);return v}
+/* ---- تب‌های آموزش، کار، تفریح: برنامه و کارهای روزانه ---- */
+const RL={edu:["آموزش","مطالعه، کلاس و تمرین",["مطالعه","کلاس","تمرین","پروژه","آزمون"]],work:["کار","کارها و فعالیت‌های شغلی",["پروژه","جلسه","پیگیری","مالی","یادگیری"]]};
+async function renderRealm(id){try{const[n,sub,cats]=RL[id],d=SEL,wk=(await DB.byRange(J.shift(d,-6),d)).filter(r=>r.type==="task"&&r.domain===id),day=wk.filter(r=>r.date===d),dn=day.filter(r=>r.status==="done"),min=dn.reduce((a,r)=>a+(+r.actual||0),0);
+ const bars=[6,5,4,3,2,1,0].map(i=>{const x=J.shift(d,-i),a=wk.filter(r=>r.date===x),k=a.filter(r=>r.status==="done").length;return `<div><div class="rb" style="height:56px"><i style="height:${a.length?Math.max(8,k/a.length*100):4}%;opacity:${a.length?1:.25}"></i></div><span class="mute">${J.WD[J.wd(...J.fromIso(x))].slice(0,1)}</span></div>`}).join("");
+ const w7=wk.filter(r=>r.status==="done"),m7=w7.reduce((a,r)=>a+(+r.actual||0),0);
+ $("#t-"+id).innerHTML=`<div class="top"><h1>${n}</h1><span class="mute">${J.fmt(...J.fromIso(d))}</span></div>
+ <div class="card"><div class="kv"><div><b>${FA(dn.length)} از ${FA(day.length)}</b><span class="mute">کار انجام‌شده امروز</span></div><div><b>${FA(min)}</b><span class="mute">دقیقه امروز</span></div><div><b>${FA(w7.length)}</b><span class="mute">انجام‌شده ۷ روز اخیر</span></div><div><b>${FA(Math.round(m7/60*10)/10)}</b><span class="mute">ساعت ۷ روز اخیر</span></div></div>
+ <div class="rb" style="height:auto;margin-top:12px;align-items:stretch">${bars}</div></div>
+ <div class="card"><h2>کار جدید</h2><input id="rt-t-${id}" placeholder="${sub}"><div class="chips" style="margin:6px 0">${cats.map((c,i)=>`<button class="chip ${i?"":"on"}" data-rt="cat" data-v="${c}">${c}</button>`).join("")}</div><input id="rt-m-${id}" type="number" min="0" inputmode="numeric" placeholder="مدت (دقیقه) — اختیاری"><button class="btn fill" data-rt="add">افزودن به ${J.fmt(...J.fromIso(d))}</button></div>
+ <div class="card"><h2>برنامه‌ی روز</h2>${day.length?day.sort((a,b)=>(a.status==="done")-(b.status==="done")||a.createdAt.localeCompare(b.createdAt)).map(r=>`<div class="tk ${r.status==="done"?"dn":""}"><button class="ck ${r.status==="done"?"on":""}" data-rt="tg" data-i="${r.id}" aria-label="تکمیل">${r.status==="done"?"✓":""}</button><div class="tt"><b>${esc(r.note)}</b><div class="mute">${esc(r.cat||"")}${r.actual?" · "+FA(r.actual)+" دقیقه":""}</div></div><div class="chips"><button class="chip" data-rt="ed" data-i="${r.id}">ویرایش</button>${r.status==="done"?"":`<button class="chip" data-rt="tm" data-i="${r.id}">فردا</button>`}<button class="chip" data-rt="rm" data-i="${r.id}">حذف</button></div></div>`).join(""):'<div class="empty">برای این روز کاری ثبت نشده است.</div>'}</div>`;
+ const el=$("#t-"+id);el.onclick=async e=>{const b=e.target.closest("[data-rt]");if(!b)return;const a=b.dataset.rt,i=b.dataset.i;
+  try{if(a==="cat"){el.querySelectorAll('[data-rt="cat"]').forEach(x=>x.classList.toggle("on",x===b));return}
+   if(a==="add"){const t=$("#rt-t-"+id).value.trim();if(!t)return toast("عنوان کار را بنویسید");const c=el.querySelector('[data-rt="cat"].on');
+    await DB.save({id:`task:${id}:${nid()}`,type:"task",domain:id,date:SEL,status:"todo",note:t,cat:c?c.dataset.v:"",actual:+$("#rt-m-"+id).value||0})}
+   else{const old=await one(i,SEL);if(!old)return;
+    if(a==="tg")await DB.save(Object.assign({},old,{status:old.status==="done"?"todo":"done"}));
+    else if(a==="tm")await DB.save(Object.assign({},old,{date:J.shift(SEL,1)}));
+    else if(a==="rm"){if(!confirm("این کار حذف شود؟"))return;await DB.remove(i)}
+    else if(a==="ed"){const t=prompt("عنوان کار:",old.note);if(t===null)return;const m=prompt("مدت (دقیقه):",old.actual||0);await DB.save(Object.assign({},old,{note:t.trim()||old.note,actual:+m||0}))}}
+   HC.refresh();renderRealm(id)}catch(x){toast("انجام نشد: "+x.message)}}
+}catch(e){$("#t-"+id).innerHTML=`<div class="card"><div class="empty">خطا: ${esc(e.message)}</div></div>`}}
+/* ---- اهداف ---- */
+const GL={G:null,f:"active"},GR=[["faith","معنوی"],["edu","آموزشی"],["work","شغلی"],["life","شخصی و تفریحی"]];
+const gSave=()=>DB.putSet("goals",GL.G);
+async function renderGoals(){try{if(!GL.G)GL.G=(await DB.getSet("goals"))||[];const t=J.iso(...J.today()),L=GL.G.filter(g=>GL.f==="all"||g.st===GL.f);
+ const cards=L.map(g=>{const p=gPct(g),dl=g.due?Math.round((Date.parse(g.due)-Date.parse(t))/864e5):null,ST={active:"فعال",paused:"متوقف",done:"انجام‌شده"}[g.st];
+  return `<div class="card"><div class="t2"><b>${esc(g.title)}</b><span class="mute">${(GR.find(x=>x[0]===g.realm)||[,""])[1]} · ${ST}</span></div><div class="t2"><span>${FA(g.cur)} از ${FA(g.target)} ${esc(g.unit||"")}</span><b>${FA(p)}٪</b></div><div class="bar" style="--c:var(--green)"><i style="width:${p}%"></i></div>
+  <div class="mute" style="margin-top:6px">شروع ${FA(g.start)}${g.due?` · مهلت ${J.fmt(...J.fromIso(g.due))} (${dl>=0?FA(dl)+" روز مانده":FA(-dl)+" روز گذشته"})`:""}</div>
+  ${(g.h||[]).slice(-3).reverse().map(h=>`<div class="item"><span class="mute">${J.fmt(...J.fromIso(h.d))}${h.n?" · "+esc(h.n):""}</span><span>${FA(h.v)}</span></div>`).join("")}
+  <div class="chips" style="margin-top:8px"><button class="chip on" data-gl="up" data-i="${g.id}">ثبت پیشرفت</button><button class="chip" data-gl="ed" data-i="${g.id}">ویرایش</button><button class="chip" data-gl="st" data-i="${g.id}">${g.st==="active"?"توقف":"فعال‌سازی"}</button><button class="chip" data-gl="rm" data-i="${g.id}">حذف</button></div></div>`}).join("");
+ $("#t-goals").innerHTML=`<div class="top"><h1>اهداف</h1><span class="mute">${FA(GL.G.filter(g=>g.st==="active").length)} هدف فعال</span></div><div class="chips" style="margin-bottom:12px">${[["active","فعال"],["paused","متوقف"],["done","انجام‌شده"],["all","همه"]].map(([v,l])=>`<button class="chip ${GL.f===v?"on":""}" data-gl="f" data-v="${v}">${l}</button>`).join("")}</div>${cards||'<div class="card"><div class="empty">هدفی در این فهرست نیست.</div></div>'}<button class="btn fill" data-gl="new">+ هدف جدید</button>`;
+}catch(e){$("#t-goals").innerHTML=`<div class="card"><div class="empty">خطا: ${esc(e.message)}</div></div>`}}
+function goalForm(g){const x=g||{title:"",realm:"faith",start:0,cur:0,target:100,unit:"",due:""};
+ $("#sheetBody").innerHTML=`<h2>${g?"ویرایش هدف":"هدف جدید"}</h2><input class="hin" id="gt" placeholder="عنوان هدف" value="${esc(x.title)}"><select id="gr">${GR.map(([k,n])=>`<option value="${k}"${k===x.realm?" selected":""}>${n}</option>`).join("")}</select><div class="mute">مقدار شروع / مقدار هدف / واحد (مثلاً صفحه، کیلو، ساعت)</div><div class="chips"><input id="gs" type="number" style="flex:1" value="${x.start}"><input id="gg" type="number" style="flex:1" value="${x.target}"><input id="gu" style="flex:1" value="${esc(x.unit)}"></div><div class="mute">مهلت (اختیاری) — مثل ۱۴۰۵/۰۹/۳۰</div><input class="hin" id="gd" dir="ltr" value="${x.due?hFa(x.due):""}"><div class="hs"><button class="btn fill" data-s="ok">ذخیره</button><button class="btn" data-s="no">بستن</button></div>`;
+ $("#sheet").classList.add("on");
+ $("#sheetBody").onclick=async e=>{const b=e.target.closest("button");if(!b||!b.dataset.s)return;if(b.dataset.s==="no"){$("#sheet").classList.remove("on");return}
+  const title=$("#gt").value.trim(),st=+$("#gs").value,tg=+$("#gg").value,dd=$("#gd").value.trim(),due=dd?hParse(dd):"";
+  if(!title)return toast("عنوان را بنویسید");if(tg===st)return toast("مقدار هدف با شروع برابر است");if(dd&&!due)return toast("مهلت نامعتبر است");
+  const o={title,realm:$("#gr").value,start:st,target:tg,unit:$("#gu").value.trim(),due};
+  if(g)Object.assign(g,o);else GL.G.push(Object.assign({id:nid(),cur:st,st:"active",h:[],created:J.iso(...J.today())},o));
+  await gSave();$("#sheet").classList.remove("on");renderGoals()}}
+$("#t-goals").onclick=async e=>{const b=e.target.closest("[data-gl]");if(!b)return;const a=b.dataset.gl,g=(GL.G||[]).find(x=>x.id===b.dataset.i);
+ try{if(a==="f"){GL.f=b.dataset.v}else if(a==="new"){return goalForm(null)}else if(a==="ed")return goalForm(g)
+  else if(a==="up"){const v=prompt("مقدار فعلی ("+(g.unit||"")+"):",g.cur);if(v===null||v.trim()===""||isNaN(+v))return;const n=prompt("یادداشت (اختیاری):","")||"";
+   g.cur=+v;g.h=(g.h||[]).concat({d:SEL,v:+v,n:n.trim()});if(gPct(g)>=100&&g.st==="active"){g.st="done";toast("هدف به پایان رسید. تبریک!")}await gSave()}
+  else if(a==="st"){g.st=g.st==="active"?"paused":"active";await gSave()}
+  else if(a==="rm"){if(!confirm("این هدف و تاریخچه‌اش حذف شود؟"))return;GL.G=GL.G.filter(x=>x!==g);await gSave()}
+  renderGoals()}catch(x){toast("انجام نشد: "+x.message)}};
+/* ---- آمار ---- */
+const ST={n:30};
+async function renderStats(){try{if(!FD.F)await loadF();const t=J.iso(...J.today()),N=ST.n,a=J.shift(t,-N+1);
+ const[cu,pv]=await Promise.all([DB.byRange(a,t),DB.byRange(J.shift(a,-N),J.shift(a,-1))]);
+ const M=rs=>{const c=f=>rs.filter(f).length,ty=x=>r=>r.type===x,tk=d=>r=>r.type==="task"&&r.domain===d&&r.status==="done";
+  return{pts:rs.filter(r=>FT.includes(r.type)).reduce((s,r)=>s+(r.points||0),0),pr:c(prOk),q:rs.filter(ty("quran")).reduce((s,r)=>s+(r.actual||0),0),th:c(ty("thanks")),gd:c(ty("good")),bd:c(r=>r.type==="bad"||r.type==="slip"),edu:c(tk("edu")),work:c(tk("work")),life:c(r=>r.type==="leisure"),hb:c(r=>r.type==="habit"&&r.status==="done"),days:new Set(rs.filter(r=>r.type!=="habit"||r.status==="done").map(r=>r.date)).size}};
+ const A=M(cu),B=M(pv),R=[["pts","امتیاز خالص معنوی"],["pr","نمازهای خوانده‌شده"],["q","صفحات قرآن"],["th","شکرگزاری موضوعی"],["gd","کارهای خوب"],["bd","کارهای بد و لغزش‌ها"],["edu","کارهای آموزشی"],["work","کارهای شغلی"],["life","فعالیت‌های تفریحی"],["hb","عادت‌های انجام‌شده"],["days","روزهای فعال"]];
+ const dl=k=>{if(!B[k])return A[k]?'<span class="mute">جدید</span>':"";const p=Math.round((A[k]-B[k])/Math.abs(B[k])*100);return p===0?'<span class="mute">بدون تغییر</span>':`<span class="${(p>0)!==(k==="bd")?"up":"dw"}">${p>0?"▲":"▼"} ${FA(Math.abs(p))}٪</span>`};
+ const by={};cu.forEach(r=>{if(r.type!=="habit"||r.status==="done")by[r.date]=(by[r.date]||0)+1});
+ const days=[];for(let i=0;i<N;i++)days.push(by[J.shift(a,i)]||0);const mx=Math.max(1,...days);
+ const H=(await hAll()).filter(h=>h.on!==false),hs=await Promise.all(H.map(async h=>({h,s:await hStat(h,N),k:await hStreak(h)})));
+ $("#t-stats").innerHTML=`<div class="top"><h1>آمار</h1><span class="mute">${J.fmt(...J.fromIso(a))} تا امروز</span></div>
+ <div class="chips" style="margin-bottom:12px">${[7,30,90,365].map(n=>`<button class="chip ${N===n?"on":""}" data-st="${n}">${FA(n)} روز</button>`).join("")}</div>
+ <div class="card"><h2>فعالیت روزانه</h2><div class="rb" style="gap:${N>90?0:2}px">${days.map(v=>`<div><i style="height:${v?Math.max(6,v/mx*100):2}%;opacity:${v?1:.25}"></i></div>`).join("")}</div></div>
+ <div class="card"><h2>مقایسه با ${FA(N)} روز قبل</h2>${R.map(([k,l])=>`<div class="item"><span>${l}</span><span><b>${FA(A[k])}</b> ${dl(k)}</span></div>`).join("")}</div>
+ <div class="card"><h2>پایبندی عادت‌ها</h2>${hs.length?hs.map(({h,s,k})=>`<div style="margin-bottom:10px"><div class="t2"><span>${esc(h.name)}</span><span class="mute">${s.p==null?"—":FA(s.p)+"٪"} · استمرار ${FA(k.cur)} · بهترین ${FA(k.best)}</span></div><div class="bar" style="--c:var(--green)"><i style="width:${s.p||0}%"></i></div></div>`).join(""):'<div class="empty">عادتی ثبت نشده است.</div>'}</div>`;
+ $("#t-stats").onclick=e=>{const b=e.target.closest("[data-st]");if(b){ST.n=+b.dataset.st;renderStats()}}
+}catch(e){$("#t-stats").innerHTML=`<div class="card"><div class="empty">خطا: ${esc(e.message)}</div></div>`}}
+/* ---- آرشیو و جست‌وجو ---- */
+const AR={q:"",t:"all",y:0,m:0,lim:60,all:[]};
+const ARF={all:null,note:["note"],task:["task"],thanks:["thanks","gratitude"],deed:["good","bad","slip"],life:["leisure"],faith:["quran","dhikr","chelleh","prayer"]};
+const ARL={all:"همه",note:"یادداشت",task:"کارها",thanks:"شکرگزاری",deed:"کار خوب و بد",life:"تفریح",faith:"عبادت"};
+const arTxt=r=>[r.note,r.reason,(r.items||[]).join(" "),r.cat].filter(Boolean).join(" ");
+const arTab=r=>r.type==="note"?"home":r.type==="leisure"?"life":r.type==="task"?r.domain:r.type==="thanks"?"thanks":"faith";
+function arList(){const q=AR.q.trim(),T=ARF[AR.t];
+ const L=AR.all.filter(r=>(!T||T.includes(r.type))&&(!q||arTxt(r).includes(q)||(TL[r.type]||"").includes(q))&&(!AR.y||(r.j[0]===AR.y&&(!AR.m||r.j[1]===AR.m)))).sort((a,b)=>b.date.localeCompare(a.date)||b.updatedAt.localeCompare(a.updatedAt));
+ let h="",last="";L.slice(0,AR.lim).forEach(r=>{if(r.date!==last){last=r.date;h+=`<div class="mute" style="margin-top:10px"><b>${J.fmt(...r.j)}</b></div>`}
+  h+=`<button class="item" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:var(--ink);text-align:start;cursor:pointer" data-ar="${r.id}"><span><span class="mute">${TL[r.type]||r.type}${r.type==="task"?" · "+(RL[r.domain]||[""])[0]:""}${r.status==="done"&&r.type==="task"?" ✓":""}:</span> ${esc(arTxt(r)||(r.type==="prayer"?r.note:"")||"—")}</span></button>`});
+ $("#arl").innerHTML=`<div class="mute" style="margin:8px 0">${FA(L.length)} نتیجه</div>${h||'<div class="empty">چیزی پیدا نشد.</div>'}${L.length>AR.lim?'<button class="btn" data-ar="more">نمایش بیشتر</button>':""}`}
+async function renderArchive(){try{AR.all=(await DB.all("records")).filter(r=>r.type!=="habit").map(r=>Object.assign(r,{j:J.fromIso(r.date)}));
+ const ys=[...new Set(AR.all.map(r=>r.j[0]))].sort((a,b)=>b-a);
+ $("#t-archive").innerHTML=`<div class="top"><h1>آرشیو</h1><span class="mute">${FA(AR.all.length)} سابقه</span></div><div class="card"><input id="arq" placeholder="جست‌وجو در یادداشت‌ها، کارها و شکرگزاری‌ها" value="${esc(AR.q)}"><div class="chips" style="margin:6px 0">${Object.keys(ARL).map(k=>`<button class="chip ${AR.t===k?"on":""}" data-ar="t:${k}">${ARL[k]}</button>`).join("")}</div>
+ <div class="chips"><select id="ary" style="flex:1"><option value="0">همه‌ی سال‌ها</option>${ys.map(y=>`<option value="${y}"${AR.y===y?" selected":""}>${FA(y)}</option>`).join("")}</select><select id="arm" style="flex:1"><option value="0">همه‌ی ماه‌ها</option>${J.MONTHS.map((n,i)=>`<option value="${i+1}"${AR.m===i+1?" selected":""}>${n}</option>`).join("")}</select></div>
+ <button class="btn" style="margin-top:8px" data-ar="csv">خروجی CSV</button></div><div class="card" id="arl"></div>`;
+ arList();const el=$("#t-archive");
+ $("#arq").oninput=e=>{AR.q=e.target.value;AR.lim=60;arList()};
+ $("#ary").onchange=e=>{AR.y=+e.target.value;AR.lim=60;arList()};$("#arm").onchange=e=>{AR.m=+e.target.value;AR.lim=60;arList()};
+ el.onclick=e=>{const b=e.target.closest("[data-ar]");if(!b)return;const a=b.dataset.ar;
+  if(a.startsWith("t:")){AR.t=a.slice(2);AR.lim=60;return renderArchive()}
+  if(a==="more"){AR.lim+=60;return arList()}
+  if(a==="csv"){const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"',rows=[["date","type","domain","status","points","text"].join(",")].concat(AR.all.sort((x,y)=>x.date.localeCompare(y.date)).map(r=>[r.date,r.type,r.domain||"",r.status||"",r.points||0,arTxt(r)].map(q).join(",")));
+   const l=document.createElement("a");l.href=URL.createObjectURL(new Blob(["\ufeff"+rows.join("\n")],{type:"text/csv"}));l.download="masir-roshd-"+J.iso(...J.today())+".csv";l.click();return toast("فایل CSV آماده شد")}
+  const r=AR.all.find(x=>x.id===a);if(r){setSel(r.date);go(arTab(r))}}
+}catch(e){$("#t-archive").innerHTML=`<div class="card"><div class="empty">خطا: ${esc(e.message)}</div></div>`}}
+
+/* ============ نسخه ۲٫۶: تب تفریح با فرم مخصوص هر فعالیت ============ */
+const LV={
+ out:{n:"بیرون رفتن با بچه‌ها",t:"کجا رفتیم؟",f:[["place","مکان",["پارک","کافه","رستوران","سینما","ورزش","خرید","سفر کوتاه"]],["who","همراه‌ها","text"],["cost","هزینه (تومان)","num"]]},
+ film:{n:"فیلم یا سریال",t:"نام فیلم یا سریال",f:[["kind","نوع",["فیلم","سریال","مستند","انیمیشن"]],["ep","فصل و قسمت","text"],["st","وضعیت",["دیدم","در حال دیدن","نیمه‌کاره رها شد"]]]},
+ pod:{n:"پادکست",t:"نام پادکست",f:[["ep","عنوان قسمت","text"],["topic","موضوع",["آموزشی","دینی","سرگرمی","اخبار","روان‌شناسی"]]]},
+ soc:{n:"فضای مجازی",t:"موضوع (اختیاری)",opt:1,f:[["app","برنامه",["اینستاگرام","تلگرام","یوتیوب","ایکس","واتساپ","روبیکا"]],["why","هدف",["مفید","تفریح","بی‌هدف"]]]},
+ art:{n:"نقاشی",t:"موضوع نقاشی",f:[["med","ابزار",["مداد","آبرنگ","رنگ روغن","دیجیتال","طراحی"]],["st","وضعیت",["در حال کار","تمام شد"]]]},
+ game:{n:"بازی",t:"نام بازی",f:[["plat","پلتفرم",["موبایل","کنسول","کامپیوتر","رومیزی"]],["who","با چه کسی",["تنها","با دوستان","با خانواده"]]]},
+ book:{n:"مطالعه‌ی آزاد",t:"نام کتاب",f:[["kind","نوع",["رمان","تاریخی","توسعه فردی","دینی","علمی"]],["pg","تعداد صفحه","num"]]},
+ mus:{n:"موسیقی",t:"قطعه یا هنرمند",f:[["mode","حالت",["گوش دادن","نواختن","خواندن"]]]},
+ nat:{n:"طبیعت و ورزش",t:"کجا؟",f:[["kind","نوع",["پیاده‌روی","کوه","دوچرخه","شنا","دویدن","پیک‌نیک"]],["km","مسافت (کیلومتر)","num"]]},
+ fam:{n:"دیدار خانواده و فامیل",t:"با چه کسی؟",f:[["kind","نوع",["دیدار حضوری","تماس تصویری","مهمانی","صله رحم"]]]}};
+const LC={c:null};
+async function lifeCfg(){return LC.c||(LC.c=Object.assign({lim:60,goal:60},await DB.getSet("lifeCfg")))}
+async function lifeVal(rs){const c=await lifeCfg(),L=rs.filter(r=>r.type==="leisure");if(!L.length)return null;return Math.min(100,Math.round(L.filter(r=>r.act!=="soc").reduce((a,r)=>a+(+r.actual||0),0)/c.goal*100))}
+const lmn=a=>a.reduce((s,r)=>s+(+r.actual||0),0);
+const lfx=r=>((LV[r.act]||{f:[]}).f).map(([k,l,t])=>{const v=r.x&&r.x[k];return v?(Array.isArray(t)||t==="text"?v:l+": "+FA(v)):""}).filter(Boolean).join(" · ");
+async function renderLife(){try{const c=await lifeCfg(),d=SEL,wk=(await DB.byRange(J.shift(d,-6),d)).filter(r=>r.type==="leisure"),day=wk.filter(r=>r.date===d);
+ const soc=lmn(day.filter(r=>r.act==="soc")),ok=lmn(day)-soc,rt=day.filter(r=>r.rating),tot=[6,5,4,3,2,1,0].map(i=>lmn(wk.filter(r=>r.date===J.shift(d,-i)))),mx=Math.max(1,...tot);
+ const bars=tot.map((m,k)=>`<div><div class="rb" style="height:56px"><i style="height:${m?Math.max(8,m/mx*100):4}%;opacity:${m?1:.25}"></i></div><span class="mute">${J.WD[J.wd(...J.fromIso(J.shift(d,k-6)))].slice(0,1)}</span></div>`).join("");
+ const br=Object.keys(LV).map(k=>[k,lmn(wk.filter(r=>r.act===k)),wk.filter(r=>r.act===k).length]).filter(a=>a[2]).sort((a,b)=>b[1]-a[1]),bm=Math.max(1,...br.map(a=>a[1]));
+ $("#t-life").innerHTML=`<div class="top"><h1>تفریح</h1><span class="mute">${J.fmt(...J.fromIso(d))}</span></div>
+ <div class="card"><div class="kv"><div><b>${FA(ok)}</b><span class="mute">دقیقه تفریح سالم · هدف ${FA(c.goal)}</span></div><div><b style="color:${soc>c.lim?"#B94040":"inherit"}">${FA(soc)}</b><span class="mute">دقیقه فضای مجازی · سقف ${FA(c.lim)}</span></div></div>
+ <div class="bar" style="--c:var(--green);margin-top:10px"><i style="width:${Math.min(100,ok/c.goal*100)}%"></i></div><div class="bar" style="--c:${soc>c.lim?"#B94040":"var(--orange)"}"><i style="width:${Math.min(100,soc/c.lim*100)}%"></i></div>
+ <div class="mute" style="margin-top:8px">${rt.length?"میانگین حال‌وهوا: "+FA((rt.reduce((a,r)=>a+r.rating,0)/rt.length).toFixed(1))+" از ۵":""}${soc>c.lim?" · از سقف فضای مجازی گذشته‌ای":""}</div>
+ <div class="rb" style="height:auto;margin-top:12px;align-items:stretch">${bars}</div><button class="chip" style="margin-top:8px" data-lf="cfg">تنظیم هدف و سقف</button></div>
+ <div class="card"><h2>ثبت فعالیت</h2><div class="lg">${Object.entries(LV).map(([k,a])=>`<button class="btn" data-lf="add" data-k="${k}">${a.n}</button>`).join("")}</div></div>
+ <div class="card"><h2>امروز</h2>${day.length?day.map(r=>`<div class="item" style="align-items:flex-start"><div><b>${esc(LV[r.act]?LV[r.act].n:r.cat)}</b>: ${esc(r.note)}<div class="mute">${esc(lfx(r))}${r.actual?(lfx(r)?" · ":"")+FA(r.actual)+" دقیقه":""}${r.rating?" · "+"★".repeat(r.rating):""}</div>${r.reason?`<div class="mute">${esc(r.reason)}</div>`:""}</div><div class="chips"><button class="chip" data-lf="ed" data-i="${r.id}" data-k="${r.act}">ویرایش</button><button class="chip" data-lf="rm" data-i="${r.id}">حذف</button></div></div>`).join(""):'<div class="empty">امروز فعالیتی ثبت نشده است.</div>'}</div>
+ <div class="card"><h2>۷ روز اخیر به تفکیک</h2>${br.length?br.map(([k,m,n])=>`<div style="margin-bottom:8px"><div class="t2"><span>${LV[k].n}</span><span class="mute">${FA(n)} بار · ${FA(m)} دقیقه</span></div><div class="bar" style="--c:${k==="soc"?"var(--orange)":"var(--green)"}"><i style="width:${m/bm*100}%"></i></div></div>`).join(""):'<div class="empty">هنوز داده‌ای نیست.</div>'}</div>`;
+ $("#t-life").onclick=async e=>{const b=e.target.closest("[data-lf]");if(!b)return;const a=b.dataset.lf;try{
+  if(a==="add")return lifeForm(b.dataset.k);if(a==="ed")return lifeForm(b.dataset.k,b.dataset.i);
+  if(a==="rm"){if(!confirm("این فعالیت حذف شود؟"))return;await DB.remove(b.dataset.i)}
+  if(a==="cfg"){const g=+prompt("هدف روزانه‌ی تفریح سالم (دقیقه):",c.goal),l=+prompt("سقف روزانه‌ی فضای مجازی (دقیقه):",c.lim);if(g>0)c.goal=g;if(l>0)c.lim=l;await DB.putSet("lifeCfg",c)}
+  HC.refresh();renderLife()}catch(x){toast("انجام نشد: "+x.message)}}
+}catch(e){$("#t-life").innerHTML=`<div class="card"><div class="empty">خطا: ${esc(e.message)}</div></div>`}}
+async function lifeForm(k,id){const A=LV[k],old=id?await one(id,SEL):null,x=old?old.x||{}:{};
+ $("#sheetBody").innerHTML=`<h2>${old?"ویرایش":"ثبت"} ${A.n}</h2><div class="mute">${A.t}</div><input class="hin" id="lt" value="${esc(old?old.note:"")}">${A.f.map(([key,l,t])=>`<div class="mute">${l}</div>`+(Array.isArray(t)?`<div class="chips" data-gk="${key}" style="margin:6px 0 10px">${t.map(o=>`<button class="chip ${x[key]===o?"on":""}" data-g="1" data-v="${o}">${o}</button>`).join("")}</div>`:`<input class="hin" id="lf-${key}" ${t==="num"?'type="number" inputmode="numeric"':""} value="${esc(x[key]||"")}">`)).join("")}
+ <div class="mute">مدت (دقیقه)</div><input class="hin" id="lm" type="number" inputmode="numeric" value="${old?old.actual||"":""}"><div class="mute">حال‌وهوا بعد از آن</div><div class="chips" data-gk="rt" style="margin:6px 0 10px">${[1,2,3,4,5].map(n=>`<button class="chip ${old&&old.rating===n?"on":""}" data-g="1" data-v="${n}">${"★".repeat(n)}</button>`).join("")}</div>
+ <div class="mute">یادداشت</div><textarea id="ln" rows="2">${esc(old?old.reason||"":"")}</textarea><div class="hs"><button class="btn fill" data-s="ok">ذخیره</button><button class="btn" data-s="no">بستن</button></div>`;
+ $("#sheet").classList.add("on");
+ const g=key=>{const e=document.querySelector(`#sheetBody [data-gk="${key}"] .on`);return e?e.dataset.v:""};
+ $("#sheetBody").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.g){const was=b.classList.contains("on");b.parentElement.querySelectorAll("button").forEach(z=>z.classList.remove("on"));if(!was)b.classList.add("on");return}
+  if(b.dataset.s==="no"){$("#sheet").classList.remove("on");return}if(b.dataset.s!=="ok")return;
+  const o={};A.f.forEach(([key,,t])=>{o[key]=Array.isArray(t)?g(key):$("#lf-"+key).value.trim()});const title=$("#lt").value.trim(),m=+$("#lm").value||0;
+  if(A.opt?!m:!title)return toast(A.opt?"مدت را وارد کنید":"عنوان را بنویسید");
+  const rec={type:"leisure",domain:"life",act:k,cat:A.n,date:SEL,status:"done",note:title||o.app||A.n,actual:m,rating:+g("rt")||0,reason:$("#ln").value.trim(),x:o};
+  try{await DB.save(old?Object.assign({},old,rec):Object.assign({id:`leisure:${nid()}`},rec));$("#sheet").classList.remove("on");HC.refresh();renderLife()}catch(z){toast("ذخیره نشد: "+z.message)}}}
+HC=Cal.create($("#hdr"),{onPick:()=>rerender()});
+DB.open().then(()=>{HC.refresh();go("home")}).catch(e=>{$("#t-home").innerHTML=`<div class="card"><h2>ذخیره‌سازی در دسترس نیست</h2><p class="mute">${esc(e.message)}. مرورگر را به‌روز کنید یا حالت خصوصی را خاموش کنید.</p></div>`});
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
