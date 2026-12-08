@@ -1,9 +1,9 @@
 /* مسیر رشد 2.6 — سرویس‌ورکر: کار کاملاً آفلاین. داده‌ها در IndexedDB می‌مانند و با به‌روزرسانی پاک نمی‌شوند. */
 const V = "masir-roshd-2.6";
-const ASSETS = ["./", "index.html", "manifest.webmanifest", "fonts/Vazirmatn-Variable.woff2",
-  "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
+const ASSETS = ["./", "index.html", "manifest.webmanifest", "Vazirmatn-Variable.woff2",
+  "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(V).then(c => Promise.all(ASSETS.map(a => c.add(a).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
